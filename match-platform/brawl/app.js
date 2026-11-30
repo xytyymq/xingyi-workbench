@@ -26,16 +26,26 @@
       eventLabel: '', eventDate: new Date().toISOString().slice(0, 10)
     };
   }
-  function save() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  const BAK_KEY = STORE_KEY + '_bak';
+  function save() {
+    try {
+      const cur = localStorage.getItem(STORE_KEY);
+      if (cur && cur !== JSON.stringify(state)) localStorage.setItem(BAK_KEY, cur); // 保留上一份，防误清空
+    } catch (e) {}
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  }
   function saveBoard() { localStorage.setItem(BOARD_KEY, JSON.stringify(board)); }
   function load() {
     try {
-      const s = JSON.parse(localStorage.getItem(STORE_KEY)); if (s) state = s;
+      let s = JSON.parse(localStorage.getItem(STORE_KEY));
+      if (!s) s = JSON.parse(localStorage.getItem(BAK_KEY)); // 主记录被清时从备份恢复
+      if (s) state = s;
       const b = JSON.parse(localStorage.getItem(BOARD_KEY)); board = b || { seasons: {} };
     } catch (e) {}
     if (!state) state = freshState();
     if (!board) board = { seasons: {} };
   }
+  function hasLive() { return state.rounds.length > 0 && state.rounds.some(r => r.some(m => m.result)); }
 
   function addPlayer() {
     const name = $('pname').value.trim(); const gender = $('pgender').value;
@@ -50,7 +60,15 @@
     $('pcount').textContent = state.players.length;
   }
 
+  let _startArmed = false;
   function startEvent() {
+    if (hasLive() && !_startArmed) {
+      _startArmed = true;
+      toast('已有进行中的比赛！再点一次「开始比赛」会清空全部当前比分，点「继续上次的比赛」可返回');
+      setTimeout(() => { _startArmed = false; }, 4000);
+      return;
+    }
+    _startArmed = false;
     if (state.players.length < 4) return toast('至少 4 人才能开赛');
     state.config.rule = $('rule').value;
     state.config.courts = parseInt($('courts').value, 10) || 0;
@@ -198,15 +216,55 @@
     if (tab === 'board') renderBoard();
   }
 
+  function resumeEvent() { show('play'); renderRound(); toast('已回到上次比赛：第 ' + state.current + ' 轮'); }
+  function exportState() {
+    const box = $('stateIO'); box.style.display = 'block';
+    const txt = JSON.stringify({ v: 1, state: state, board: board, at: new Date().toISOString() });
+    $('stateText').value = txt;
+    $('stateHint').textContent = '已生成备份码，复制整段文字存到备忘录；换手机或清缓存后粘贴回来点「恢复」。';
+    $('stateText').focus(); $('stateText').select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(
+        () => toast('备份码已复制，粘贴到备忘录保存'),
+        () => toast('请长按文本框全选复制')
+      );
+    } else toast('请长按文本框全选复制');
+  }
+  function importState() {
+    $('stateIO').style.display = 'block';
+    $('stateText').value = '';
+    $('stateHint').textContent = '把之前复制的备份码粘贴到下面，再点「恢复」。';
+    $('stateText').focus(); toast('粘贴备份码后点「恢复」');
+  }
+  function closeStateIO() { $('stateIO').style.display = 'none'; }
+  function doRestore() {
+    try {
+      const d = JSON.parse($('stateText').value.trim());
+      if (!d || !d.state || !Array.isArray(d.state.rounds)) throw new Error('备份码格式不对');
+      state = d.state; if (d.board) board = d.board;
+      save(); saveBoard(); renderPlayers(); show('play'); renderRound();
+      toast('已恢复比赛：第 ' + state.current + ' 轮 / ' + state.rounds.length + ' 轮数据');
+    } catch (e) { toast('恢复失败：' + e.message); }
+  }
+
   window.addPlayer = addPlayer; window.delPlayer = delPlayer;
   window.startEvent = startEvent; window.nextRound = nextRound;
   window.recordScore = recordScore; window.saveScore = saveScore; window.closeScorePad = closeScorePad;
   window.finalize = finalize; window.toast = toast;
   window.renderBoard = renderBoard; window.exportBoardImg = exportBoardImg; window.clearBoard = clearBoard;
-  window.show = show;
+  window.show = show; window.resumeEvent = resumeEvent;
+  window.exportState = exportState; window.importState = importState;
+  window.doRestore = doRestore; window.closeStateIO = closeStateIO;
 
   if (!document.getElementById('eventDate').value) document.getElementById('eventDate').value = new Date().toISOString().slice(0, 10);
   const navMap = { setup: 'nav-setup', play: 'nav-play', board: 'nav-board', award: 'nav-award' };
   new MutationObserver(() => Object.keys(navMap).forEach(k => document.getElementById(navMap[k]).classList.toggle('active', $('tab-' + k).style.display !== 'none'))).observe(document.body, { attributes: true, subtree: true });
-  load(); renderPlayers(); show('setup');
+  load(); renderPlayers();
+  if (hasLive()) {
+    $('resumeBtn').style.display = 'inline-block';
+    show('play'); renderRound();
+    setTimeout(() => toast('已自动恢复上次比赛：第 ' + state.current + ' 轮'), 300);
+  } else {
+    show('setup');
+  }
 })();
