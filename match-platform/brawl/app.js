@@ -12,7 +12,7 @@
     return {
       players: [], partnerHist: {}, byeCounts: {},
       rounds: [], current: 0, totalRounds: 5,
-      config: { rule: '21x1', courts: 2, handicap: true, mode: 'swiss' },
+      config: { rule: '21x1', courts: 2, handicap: true, mode: 'pure' },
       eventLabel: '', eventDate: new Date().toISOString().slice(0, 10)
     };
   }
