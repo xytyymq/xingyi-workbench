@@ -41,7 +41,23 @@
       <div><label>比赛日期</label><input type="date" id="eventDate"></div>
     </div>
     <div style="margin-top:10px"><label class="muted">赛事名称</label><input type="text" id="eventLabel" placeholder="大乱斗常规赛" style="width:100%"></div>
-    <div style="margin-top:14px"><button class="primary" onclick="startEvent()">开始比赛 →</button></div>
+    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="primary" id="startBtn" onclick="startEvent()">开始比赛 →</button>
+      <button class="ghost" id="resumeBtn" onclick="resumeEvent()" style="display:none">继续上次的比赛 →</button>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="ghost" onclick="exportState()">导出比赛数据</button>
+      <button class="ghost" onclick="importState()">恢复比赛数据</button>
+    </div>
+    <div id="stateIO" class="score-pad" style="display:none">
+      <div class="sp-title">比赛数据备份 / 恢复</div>
+      <div class="sp-hint" id="stateHint">导出后把整段文字复制到备忘录；换手机或清缓存后粘贴回来点「恢复」。</div>
+      <textarea id="stateText" rows="5" style="width:100%;box-sizing:border-box;margin-top:8px;background:#0b1f18;color:#e8f5ec;border:1px solid #2c6b4f;border-radius:8px;padding:8px;font-size:12px"></textarea>
+      <div class="sp-btns">
+        <button class="primary" onclick="doRestore()">恢复</button>
+        <button class="ghost" onclick="closeStateIO()">关闭</button>
+      </div>
+    </div>
   </section>
   <section id="tab-play" class="card" style="display:none">
     <h2 id="roundTitle">对战</h2>
