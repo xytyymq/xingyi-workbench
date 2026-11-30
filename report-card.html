@@ -155,13 +155,14 @@ function render(d){
   var vrate=vgoal?Math.min(1,vamt/vgoal):0;
   var tgoal=rev.total_goal||52000, trate=tgoal?Math.min(1,(rev.month_total||0)/tgoal):0;
   var mt=d.kpi&&d.kpi.month_target||10;
+  var gsrc=(rn.goal_source==='default')?' · 默认目标':'';
   var ms=d.funnel&&d.funnel.month_signups||0;
   var srate=mt?ms/mt:0;
 
   var hero='<div class="sec"><div class="sec-t">🎯 月度目标完成度（核心）</div><div class="hero">'+
     '<div class="gauge"><div class="t">续费+报名</div>'+ring(rate,'目标')+
       '<div class="v">¥'+amt.toLocaleString()+' <small>/ ¥'+goal.toLocaleString()+'</small></div>'+
-      '<div class="s" style="color:'+(rate>=0.8?'var(--green)':rate>=0.4?'var(--yellow)':'var(--red)')+'">'+rcnt+' 笔成交（含报名） · 完成 '+Math.round(rate*100)+'%</div></div>'+
+      '<div class="s" style="color:'+(rate>=0.8?'var(--green)':rate>=0.4?'var(--yellow)':'var(--red)')+'">'+rcnt+' 笔成交（含报名） · 完成 '+Math.round(rate*100)+'%'+gsrc+'</div></div>'+
     '<div class="gauge"><div class="t">新报名人数</div>'+ring(srate,'目标')+
       '<div class="v">'+ms+' <small>/ '+mt+' 人</small></div>'+
       '<div class="s" style="color:'+(srate>=0.8?'var(--green)':srate>=0.4?'var(--yellow)':'var(--red)')+'">完成 '+Math.round(srate*100)+'%</div></div>'+
