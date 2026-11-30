@@ -46,6 +46,19 @@
   <section id="tab-play" class="card" style="display:none">
     <h2 id="roundTitle">对战</h2>
     <div id="roundBody"></div>
+    <div id="scorePad" class="score-pad" style="display:none">
+      <div class="sp-title">录入比分</div>
+      <div class="sp-vs" id="spVs"></div>
+      <div class="sp-row">
+        <label id="spALab">A队</label><input type="number" id="spAscore" inputmode="numeric" placeholder="A队得分">
+        <label id="spBLab">B队</label><input type="number" id="spBscore" inputmode="numeric" placeholder="B队得分">
+      </div>
+      <div class="sp-hint" id="spHint"></div>
+      <div class="sp-btns">
+        <button class="primary" onclick="saveScore()">保存比分</button>
+        <button class="ghost" onclick="closeScorePad()">取消</button>
+      </div>
+    </div>
     <div style="margin:14px 0; display:flex; gap:10px; flex-wrap:wrap">
       <button class="primary" id="nextBtn" onclick="nextRound()">生成下一轮 →</button>
       <button class="ghost" id="finishBtn" style="display:none" onclick="finalize()">结算并并入常驻榜 🏆</button>
