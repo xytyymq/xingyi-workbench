@@ -170,9 +170,17 @@
     }
 
     const matches = [];
+    // 队伍数为奇数时，最后一支队伍本轮轮空（此前会被静默丢弃，导致有人整场没上场）
+    const playable = teams.length % 2 === 0 ? teams : teams.slice(0, -1);
+    if (teams.length % 2 === 1) {
+      teams[teams.length - 1].forEach(function (p) {
+        if (!byes.includes(p.id)) byes.push(p.id);
+        byeCounts[p.id] = (byeCounts[p.id] || 0) + 1;
+      });
+    }
     let court = 0;
-    for (let t = 0; t + 1 < teams.length; t += 2) {
-      const A = teams[t], B = teams[t + 1];
+    for (let t = 0; t + 1 < playable.length; t += 2) {
+      const A = playable[t], B = playable[t + 1];
       let aStart = 0, bStart = 0;
       if (handicapOn) {
         const h = handicapStart(
