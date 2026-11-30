@@ -142,7 +142,7 @@
     <div class="kpi"><div class="n" id="kRevenue">–</div><div class="l">本月营收</div></div>
     <div class="kpi"><div class="n" id="kRenewAmt">–</div><div class="l">本月续课额</div></div>
     <div class="kpi"><div class="n" id="kRenewCnt">–</div><div class="l">续费人数</div></div>
-    <div class="kpi"><div class="n" id="kSignup">–</div><div class="l">本月报名</div></div>
+    <div class="kpi"><div class="n" id="kSignup">–</div><div class="l">新报名</div></div>
     <div class="kpi"><div class="n" id="kTouch">–</div><div class="l">今日触达</div></div>
   </section>
 
@@ -302,7 +302,7 @@ fetch("data/principal-report.json?ts="+Date.now()).then(r=>r.json()).then(d=>{
   document.getElementById("funnelKpis").innerHTML=
     `<div class="kpi" style="background:transparent;border:none;padding:4px"><div class="n" style="color:var(--cyan)">${f.new_leads_today??0}</div><div class="l">今日新线索</div></div>
      <div class="kpi" style="background:transparent;border:none;padding:4px"><div class="n" style="color:${(parseFloat(f.trial_arrive_rate)||0)<80?'var(--red)':'var(--green)'}">${f.trial_arrive_rate??"–"}</div><div class="l">试课到场率(红线80%)</div></div>
-     <div class="kpi" style="background:transparent;border:none;padding:4px"><div class="n">${f.month_signups??0}<span style="font-size:12px;color:var(--muted)">/10</span></div><div class="l">本月报名</div></div>`;
+     <div class="kpi" style="background:transparent;border:none;padding:4px"><div class="n">${f.month_signups??0}<span style="font-size:12px;color:var(--muted)">/10</span></div><div class="l">新报名</div></div>`;
   const pct=Math.min(100,Math.round(((f.month_signups??0)/10)*100));
   document.getElementById("goalBar").style.width=pct+"%";
   document.getElementById("goalTxt").textContent=`月报名进度 ${f.month_signups??0}/10 人（${pct}%）· ${f.month_pace_note||""}`;
