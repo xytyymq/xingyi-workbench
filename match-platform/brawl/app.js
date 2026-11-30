@@ -89,11 +89,11 @@
     if (!m) return;
     _sp = { ri: ri, mi: mi };
     $('spVs').textContent = m.a.map(nameOf).join('+') + '  VS  ' + m.b.map(nameOf).join('+');
-    $('spALab').textContent = 'A队' + (m.aStart ? '（已起分 +' + m.aStart + '）' : '');
-    $('spBLab').textContent = 'B队' + (m.bStart ? '（已起分 +' + m.bStart + '）' : '');
-    $('spHint').textContent = '填记分牌上的最终总分（含起分），系统自动扣起分判定。' +
-      (m.aStart || m.bStart ? ' 本场达标线：A队打到 ' + (E.RULES[state.config.rule].target + m.aStart) + ' / B队 ' + (E.RULES[state.config.rule].target + m.bStart) + '。' : '') +
-      ' 21 分制须净胜 2 分，30:29 封顶。';
+    $('spALab').textContent = 'A队';
+    $('spBLab').textContent = 'B队';
+    $('spHint').textContent = '填记分牌上的最终分数，谁先到 ' + E.RULES[state.config.rule].target + ' 分谁赢' +
+      (m.aStart || m.bStart ? '（本场开局 ' + m.aStart + ':' + m.bStart + '，起分已算在记分牌里）' : '') +
+      '。21 分制须净胜 2 分，30:29 封顶。';
     $('spAscore').value = m.result ? m.result.aPoints : '';
     $('spBscore').value = m.result ? m.result.bPoints : '';
     $('scorePad').style.display = 'block';
