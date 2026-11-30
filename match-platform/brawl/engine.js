@@ -203,8 +203,9 @@
   }
 
   function validateGame(aRaw, bRaw, aStart, bStart, rule) {
-    const a = aRaw - (aStart || 0), b = bRaw - (bStart || 0);
-    if (a < 0 || b < 0) return '比分不能为负（已扣除让分起分）';
+    // 让分=开局比分（如 4:0），记分牌最终分数直接判定，谁先到 target 谁赢，不再扣起分。
+    const a = aRaw, b = bRaw;
+    if (a < 0 || b < 0) return '比分不能为负';
     const hi = Math.max(a, b), lo = Math.min(a, b);
     if (!rule.deuce) {
       if (hi !== rule.target) return '本局须打到 ' + rule.target + ' 分';
@@ -228,7 +229,8 @@
   }
 
   function judgeGame(aRaw, bRaw, aStart, bStart) {
-    const a = aRaw - (aStart || 0), b = bRaw - (bStart || 0);
+    // 同上：胜负按记分牌最终分数直接比较（起分已体现在记分牌上）。
+    const a = aRaw, b = bRaw;
     const winner = a > b ? 'a' : 'b';
     return { winner: winner, aNet: a - b, bNet: b - a, aEff: a, bEff: b };
   }
