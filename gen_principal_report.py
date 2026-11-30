@@ -36,11 +36,43 @@ F_TICE      = "BCmMnaVvBTRo"   # 学员体测档案（含体测明细·测试日
 
 TRIAL_RATE_RED = 0.80     # 试课到场率红线
 LEAD_STALE_DAYS = 2       # 线索 48h 未跟进
-MONTH_TARGET = 10         # 月报名目标
+MONTH_TARGET = 10         # 月报名目标（新报名人数）
 # 体测月度计划：动态 = 当月上课学生数 × 80%（大哥 2026-10-14 拍板），不再用固定常量
 RENEW_GOAL_MONTH = 28800  # 续费月度目标金额（大哥 2026-10-14 拍板 ¥28800；None=不显示目标完成率）
 VENUE_GOAL_MONTH = 24000  # 场地收入月度目标金额（大哥 2026-10-22 拍板 ¥24000）
 REV_GOAL_MONTH = 52800   # 本月营收总目标（四类合计，大哥 2026-10-22 拍板：续费28800+场地24000 已达下限，故 52800）
+
+# 月度目标覆盖表（大哥 2026-11-30 拍板）
+# 只对列出的月份生效，未列出的月份沿用上面的默认常量——调新月份目标不会改动历史月份的报表。
+# 营收总目标 = renew + venue（与 52800 = 28800 + 24000 的原始口径一致）。
+MONTHLY_GOALS = {
+    "2026-12": {"renew": 42800, "venue": 24000, "signups": 10},
+}
+
+
+def _month_goal(key, default):
+    """取当月目标：优先月度覆盖表，否则用默认常量。"""
+    try:
+        mp = _asof().isoformat()[:7]
+    except Exception:
+        mp = datetime.date.today().isoformat()[:7]
+    return MONTHLY_GOALS.get(mp, {}).get(key, default)
+
+
+def _renew_goal():
+    return _month_goal("renew", RENEW_GOAL_MONTH)
+
+
+def _venue_goal():
+    return _month_goal("venue", VENUE_GOAL_MONTH)
+
+
+def _rev_goal():
+    return _renew_goal() + _venue_goal()
+
+
+def _signup_target():
+    return _month_goal("signups", MONTH_TARGET)
 
 CLOSED_STATUS = ("已报名", "已流失")
 
@@ -142,7 +174,7 @@ def notify_wecom(report):
         if c["level"] == "red":
             lines.append(f"⚠️ {c['text']}")
     f = report.get("funnel") or {}
-    lines.append(f"📣 本月报名 {f.get('month_signups', 0)}/10 · 到场率 {f.get('trial_arrive_rate') or '–'}")
+    lines.append(f"📣 本月新报名 {f.get('month_signups', 0)}/{_signup_target()} 人 · 到场率 {f.get('trial_arrive_rate') or '–'}")
     fin = report.get("finance") or {}
     if fin.get("renew"):
         lines.append(f"💰 本月续课 ¥{fin['renew'].get('month_amount', 0)} · {fin['renew'].get('month_count', 0)} 人")
@@ -389,11 +421,11 @@ def read_renew():
     month_rows = [r for r in rows if (r.get("date") or "").startswith(mp) and r.get("type") in ("续费", "报名")]
     amount = sum(to_f(r.get("amount")) for r in month_rows)
     count = len(month_rows)
-    goal = RENEW_GOAL_MONTH
+    goal = _renew_goal()
     rate = (f"{amount / goal:.0%}" if goal else None)
     return {
         "month_amount": amount, "month_count": count,
-        "goal": goal, "goal_rate": rate, "note": "口径含报名（续费+报名=课程实收）；达成率分母为续费目标 ¥28800。",
+        "goal": goal, "goal_rate": rate, "note": f"口径含报名（续费+报名=课程实收）；达成率分母为续费目标 ¥{goal:,.0f}。",
     }
 
 
@@ -460,8 +492,8 @@ def read_revenue():
         "net": net,
         "by_type": by_type_list,
         "derived": derived,
-        "venue_goal": VENUE_GOAL_MONTH,
-        "total_goal": REV_GOAL_MONTH,
+        "venue_goal": _venue_goal(),
+        "total_goal": _rev_goal(),
         "note": "含报名·续费·订金·散客场地·穿线；订金只算订金（待转营收，单列不并入职收）。课程实收=报名+续费；收款人仅作对账/教练业绩归属，不计入营收。《收支记账》已废弃，营收以本台账为准。",
     }
 
@@ -883,7 +915,8 @@ def main():
         _uniq_sign.append(r)
     month_signups = len(_uniq_sign)
     days_in_month = (datetime.date(dt.year + (dt.month == 12), dt.month % 12 + 1, 1) - datetime.timedelta(days=1)).day
-    expected = MONTH_TARGET * dt.day / days_in_month
+    _st = _signup_target()
+    expected = _st * dt.day / days_in_month
     behind = month_signups < expected - 0.5
 
     # ---- 0.5 社交媒体推广统计（灯级要用，必须先算） ----
@@ -905,7 +938,7 @@ def main():
                 lights.append({"level": "green", "text": f"试课到场率 {rate:.0%}（≥80% 达标）"})
         # 3. 月报名进度
         lights.append({"level": "yellow" if behind else "green",
-                       "text": f"本月报名（台账成交单数）{month_signups:.0f}/{MONTH_TARGET} 笔，进度{'落后于' if behind else '达到'}时间线（应到 {expected:.1f}）"})
+                       "text": f"本月新报名 {month_signups:.0f}/{_st} 人，进度{'落后于' if behind else '达到'}时间线（应到 {expected:.1f}）"})
         # 3.5 社交媒体推广（大哥 2026-10-26：每天至少 1 次，0 次只黄灯不硬罚）
         _pp = promo_stats["today_promo"]
         if promo_stats["today_filled"]:
@@ -1084,7 +1117,7 @@ def main():
         "month_weeks": month_weeks,
         "promo": promo_stats,
         "source_mix": source_mix,
-        "kpi": {"trial_rate_red": "80%", "lead_stale": "48h", "month_target": MONTH_TARGET},
+        "kpi": {"trial_rate_red": "80%", "lead_stale": "48h", "month_target": _signup_target()},
     }
 
     local = os.path.join(HERE, "principal_report.json")
