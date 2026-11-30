@@ -42,21 +42,59 @@ RENEW_GOAL_MONTH = 28800  # 续费月度目标金额（大哥 2026-10-14 拍板 
 VENUE_GOAL_MONTH = 24000  # 场地收入月度目标金额（大哥 2026-10-22 拍板 ¥24000）
 REV_GOAL_MONTH = 52800   # 本月营收总目标（四类合计，大哥 2026-10-22 拍板：续费28800+场地24000 已达下限，故 52800）
 
-# 月度目标覆盖表（大哥 2026-11-30 拍板）
-# 只对列出的月份生效，未列出的月份沿用上面的默认常量——调新月份目标不会改动历史月份的报表。
+# 月度目标覆盖表（内置兜底；运行时会优先读 data/monthly-goals.json，线上改数据文件即可生效，不用发版）
+# 大哥 2026-11-30 拍板：每个月目标都不同，按月单独设。
 # 营收总目标 = renew + venue（与 52800 = 28800 + 24000 的原始口径一致）。
 MONTHLY_GOALS = {
     "2026-12": {"renew": 42800, "venue": 24000, "signups": 10},
 }
 
+_MONTHLY_GOALS_CACHE = None
+
+
+def _load_monthly_goals():
+    """月度目标：优先 data/monthly-goals.json（可在线改），读取失败/缺失则用内置 MONTHLY_GOALS 兜底。
+    结构：{"2026-12": {"renew": 42800, "venue": 24000, "signups": 10}}"""
+    global _MONTHLY_GOALS_CACHE
+    if _MONTHLY_GOALS_CACHE is not None:
+        return _MONTHLY_GOALS_CACHE
+    merged = {k: dict(v) for k, v in MONTHLY_GOALS.items()}
+    tok = resolve_token()
+    if tok:
+        try:
+            m = _gh(f"https://api.github.com/repos/{REPO}/contents/data/monthly-goals.json?ref={BRANCH}", tok)
+            if m and m.get("content"):
+                import base64 as _b64
+                raw = json.loads(_b64.b64decode(m["content"]).decode("utf-8"))
+                if isinstance(raw, dict):
+                    for k, v in raw.items():
+                        if k.startswith("_") or not isinstance(v, dict):
+                            continue
+                        slot = merged.setdefault(k, {})
+                        for kk in ("renew", "venue", "signups"):
+                            if isinstance(v.get(kk), (int, float)):
+                                slot[kk] = v[kk]
+        except Exception as e:
+            print(f"  [goals] 月度目标配置读取失败，用内置表兜底：{type(e).__name__}: {e}")
+    _MONTHLY_GOALS_CACHE = merged
+    return merged
+
+
+def _cur_month():
+    try:
+        return _asof().isoformat()[:7]
+    except Exception:
+        return datetime.date.today().isoformat()[:7]
+
 
 def _month_goal(key, default):
     """取当月目标：优先月度覆盖表，否则用默认常量。"""
-    try:
-        mp = _asof().isoformat()[:7]
-    except Exception:
-        mp = datetime.date.today().isoformat()[:7]
-    return MONTHLY_GOALS.get(mp, {}).get(key, default)
+    return _load_monthly_goals().get(_cur_month(), {}).get(key, default)
+
+
+def _goal_source():
+    """当月目标来源：monthly=已单独设定 / default=沿用默认值（报表会标注）。"""
+    return "monthly" if _cur_month() in _load_monthly_goals() else "default"
 
 
 def _renew_goal():
@@ -425,7 +463,7 @@ def read_renew():
     rate = (f"{amount / goal:.0%}" if goal else None)
     return {
         "month_amount": amount, "month_count": count,
-        "goal": goal, "goal_rate": rate, "note": f"口径含报名（续费+报名=课程实收）；达成率分母为续费目标 ¥{goal:,.0f}。",
+        "goal": goal, "goal_rate": rate, "goal_source": _goal_source(), "note": f"口径含报名（续费+报名=课程实收）；达成率分母为续费目标 ¥{goal:,.0f}。",
     }
 
 
@@ -1124,6 +1162,12 @@ def main():
     with open(local, "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
     print(f"本地已生成 {local}（总评：{overall}，红灯 {all_levels.count('red')} / 黄灯 {all_levels.count('yellow')}）")
+    _cur = _cur_month()
+    if _goal_source() == "default":
+        print(f"  [goals] ⚠️ {_cur} 未在 data/monthly-goals.json 设目标，沿用默认（续费 {RENEW_GOAL_MONTH:,} / 场地 {VENUE_GOAL_MONTH:,} / 新报名 {MONTH_TARGET} 人）")
+    else:
+        _g = _load_monthly_goals().get(_cur, {})
+        print(f"  [goals] {_cur} 月度目标：续费+报名 {_renew_goal():,} / 场地 {_venue_goal():,} / 新报名 {_signup_target()} 人（来源：monthly-goals.json）")
 
     # ---- 推送 GitHub（Contents API + Git Data API 双通道）----
     payload = json.dumps(report, ensure_ascii=False, indent=2).encode("utf-8")
