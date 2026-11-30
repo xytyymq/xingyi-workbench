@@ -1,4 +1,4 @@
-/* brawl/app.js — 大乱斗前端（合并版：统一 Award 模块 + 常驻榜） */
+/* brawl/app.js — 大乱斗前端（页面内录分，不依赖 prompt/alert） */
 (function () {
   'use strict';
   const E = window.DaLuanDouEngine, A = window.Award;
@@ -6,7 +6,17 @@
   const STORE_KEY = 'dld_state_v1';
   const BOARD_KEY = 'dld_board_v1';
 
-  let state = null, board = null;
+  let state = null, board = null, _sp = null, _clearArmed = false;
+
+  // 页面内提示，替代浏览器 alert（预览面板 / 部分手机浏览器会拦截原生弹窗）
+  function toast(msg) {
+    const t = $('toast');
+    if (!t) { console.log(msg); return; }
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => { t.style.display = 'none'; }, 3200);
+  }
 
   function freshState() {
     return {
@@ -41,7 +51,7 @@
   }
 
   function startEvent() {
-    if (state.players.length < 4) return alert('至少 4 人');
+    if (state.players.length < 4) return toast('至少 4 人才能开赛');
     state.config.rule = $('rule').value;
     state.config.courts = parseInt($('courts').value, 10) || 0;
     state.config.handicap = $('handicap').checked;
@@ -51,32 +61,59 @@
     state.eventDate = $('eventDate').value || new Date().toISOString().slice(0, 10);
     state.partnerHist = {}; state.byeCounts = {}; state.rounds = []; state.current = 0;
     const res = E.generateRound(state.players, {}, state.partnerHist, state.byeCounts, 1, state.config.courts, state.config.handicap, state.config.mode);
-    if (res.error) return alert(res.error);
+    if (res.error) return toast(res.error);
     state.rounds.push(res.matches); state.current = 1;
-    save(); show('play'); renderRound();
+    closeScorePad(); save(); show('play'); renderRound();
   }
 
   function nextRound() {
     const cur = state.rounds[state.current - 1];
-    if (cur.some(m => !m.result)) return alert('本轮还有比赛没录分');
-    if (state.current >= state.totalRounds) return alert('已是最后一轮，去颁奖/并入常驻榜');
+    if (cur.some(m => !m.result)) {
+      toast('本轮还有比赛没录分，先点对应场次的「录分」');
+      return;
+    }
+    if (state.current >= state.totalRounds) {
+      toast('已是最后一轮，点「结算并并入常驻榜」');
+      return;
+    }
     const st = E.computeStandings(state.players, state.rounds.flat());
     const res = E.generateRound(state.players, st, state.partnerHist, state.byeCounts, state.current + 1, state.config.courts, state.config.handicap, state.config.mode);
-    if (res.error) return alert(res.error);
+    if (res.error) return toast(res.error);
     state.rounds.push(res.matches); state.current++;
-    save(); renderRound();
+    closeScorePad(); save(); renderRound();
   }
 
+  // 点「录分」→ 展开页面内输入面板（不再用 prompt）
   function recordScore(ri, mi) {
-    const m = state.rounds[state.current - 1][mi];
-    const a = parseInt(prompt('A队得分（不含让分起分，已自动加）', ''), 10);
-    const b = parseInt(prompt('B队得分', ''), 10);
-    if (isNaN(a) || isNaN(b)) return;
+    const m = state.rounds[ri][mi];
+    if (!m) return;
+    _sp = { ri: ri, mi: mi };
+    $('spVs').textContent = m.a.map(nameOf).join('+') + '  VS  ' + m.b.map(nameOf).join('+');
+    $('spALab').textContent = 'A队' + (m.aStart ? '（起分+' + m.aStart + '）' : '');
+    $('spBLab').textContent = 'B队' + (m.bStart ? '（起分+' + m.bStart + '）' : '');
+    $('spHint').textContent = '请填不含起分的可比得分；起分已自动计入。21 分制须净胜 2 分，30:29 封顶。';
+    $('spAscore').value = m.result ? m.result.aPoints : '';
+    $('spBscore').value = m.result ? m.result.bPoints : '';
+    $('scorePad').style.display = 'block';
+    setTimeout(() => { try { $('spAscore').focus(); } catch (e) {} }, 40);
+  }
+  function closeScorePad() {
+    _sp = null;
+    const pad = $('scorePad');
+    if (pad) pad.style.display = 'none';
+  }
+  function saveScore() {
+    if (!_sp) return toast('请先点某场比赛的「录分」');
+    const m = state.rounds[_sp.ri][_sp.mi];
+    const a = parseInt($('spAscore').value, 10);
+    const b = parseInt($('spBscore').value, 10);
+    if (isNaN(a) || isNaN(b)) return toast('请填写双方得分');
     const rule = E.RULES[state.config.rule];
     const err = E.validateGame(a, b, m.aStart, m.bStart, rule);
-    if (err) return alert('比分非法：' + err);
+    if (err) return toast('比分非法：' + err);
     m.result = { winner: a > b ? 'a' : 'b', aPoints: a, bPoints: b };
-    save(); renderRound();
+    closeScorePad(); save(); renderRound();
+    toast('比分已保存');
   }
 
   function renderRound() {
@@ -87,7 +124,7 @@
       const rb = m.b.map(id => nameOf(id)).join('+');
       const ha = m.aStart ? ` (让${m.aStart})` : '';
       const hb = m.bStart ? ` (让${m.bStart})` : '';
-      const sc = m.result ? `<b>${m.result.aPoints}</b> : <b>${m.result.bPoints}</b> ✅` : `<button onclick="recordScore(${state.current - 1},${mi})">录分</button>`;
+      const sc = m.result ? `<b>${m.result.aPoints}</b> : <b>${m.result.bPoints}</b> ✅ <button onclick="recordScore(${state.current - 1},${mi})">改分</button>` : `<button onclick="recordScore(${state.current - 1},${mi})">录分</button>`;
       const court = m.court ? `台${m.court}` : '练习';
       return `<div class="match"><span class="court">${court}</span><span class="ta">${ra}${ha}</span><span class="vs">VS</span><span class="tb">${rb}${hb}</span><span class="sc">${sc}</span></div>`;
     }).join('');
@@ -102,7 +139,7 @@
 
   function finalize() {
     const cur = state.rounds[state.current - 1];
-    if (cur.some(m => !m.result)) return alert('还有比赛没录分，不能结算');
+    if (cur.some(m => !m.result)) return toast('还有比赛没录分，不能结算');
     const stats = E.eventStats(state.players, state.rounds.flat());
     const d = new Date(state.eventDate);
     ['all', 'year', 'month', 'week'].forEach(scope => {
@@ -114,7 +151,7 @@
     const rk = E.ranking(state.players, state.rounds.flat());
     const svg = A.buildAwardSVG(rk.slice(0, 3), { title: state.eventLabel, date: state.eventDate, venue: '星羿羽毛球馆 · 九江开发区', theme: 'brawl', tag: '以球会友 · 随机配对 · 积分常驻' });
     showSVG(svg, '大乱斗颁奖_' + state.eventDate);
-    alert('本场已并入常驻榜（总/年/月/周）。可在「常驻榜」页查看。');
+    toast('本场已并入常驻榜（总/年/月/周），颁奖图已生成');
   }
 
   function renderBoard() {
@@ -134,7 +171,15 @@
     showSVG(svg, '大乱斗常驻榜_' + scope);
   }
   function clearBoard() {
-    if (confirm('确定清空常驻榜所有数据？此操作不可恢复')) { board = { seasons: {} }; saveBoard(); renderBoard(); }
+    if (!_clearArmed) {
+      _clearArmed = true;
+      toast('再点一次「清空」确认，3 秒内有效');
+      setTimeout(() => { _clearArmed = false; }, 3000);
+      return;
+    }
+    _clearArmed = false;
+    board = { seasons: {} }; saveBoard(); renderBoard();
+    toast('常驻榜已清空');
   }
 
   let lastSVG = '';
@@ -147,12 +192,14 @@
 
   function show(tab) {
     ['setup', 'play', 'board', 'award'].forEach(t => $('tab-' + t).style.display = (t === tab ? '' : 'none'));
+    if (tab !== 'play') closeScorePad();
     if (tab === 'board') renderBoard();
   }
 
   window.addPlayer = addPlayer; window.delPlayer = delPlayer;
   window.startEvent = startEvent; window.nextRound = nextRound;
-  window.recordScore = recordScore; window.finalize = finalize;
+  window.recordScore = recordScore; window.saveScore = saveScore; window.closeScorePad = closeScorePad;
+  window.finalize = finalize; window.toast = toast;
   window.renderBoard = renderBoard; window.exportBoardImg = exportBoardImg; window.clearBoard = clearBoard;
   window.show = show;
 
