@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-02 08:41",
+  "generated_at": "2026-12-02 09:14",
   "data_date": "2026-12-01",
   "overall": "red",
   "lights": [
     {
       "level": "green",
-      "text": "本月报名 0/10 人，进度达到时间线（应到 0.3）"
+      "text": "本月新报名 0/10 人，进度达到时间线（应到 0.3）"
     },
     {
       "level": "yellow",
@@ -15,7 +15,7 @@
   "funnel": {
     "new_leads_today": 0.0,
     "trial_arrive_rate": null,
-    "month_signups": 0.0,
+    "month_signups": 0,
     "month_pace_note": "达标"
   },
   "stale_leads": [],
@@ -23,13 +23,16 @@
     "renew": {
       "month_amount": 0,
       "month_count": 0,
-      "goal": 28800,
+      "goal": 42800,
       "goal_rate": "0%",
-      "note": "口径含报名（续费+报名=课程实收）；达成率分母为续费目标 ¥28800。"
+      "goal_source": "monthly",
+      "note": "口径含报名（续费+报名=课程实收）；达成率分母为续费目标 ¥42,800。"
     },
     "revenue": {
       "month_total": 60,
       "today_total": 60,
+      "refund": 0,
+      "net": 60,
       "by_type": [
         {
           "name": "散客/场地",
@@ -44,7 +47,7 @@
         "string": 0
       },
       "venue_goal": 24000,
-      "total_goal": 52800,
+      "total_goal": 66800,
       "note": "含报名·续费·订金·散客场地·穿线；订金只算订金（待转营收，单列不并入职收）。课程实收=报名+续费；收款人仅作对账/教练业绩归属，不计入营收。《收支记账》已废弃，营收以本台账为准。"
     },
     "week": {
@@ -103,7 +106,7 @@
       "text": "开课节数打架：日报报 1 节，上课记录实际 4 个班次（6 条学员记录），需核实"
     }
   ],
-  "callback": "熊安然、徐翕然、廖宇轩",
+  "callback": "韩子蓉、桂浩然、徐翕然",
   "video": {
     "today": 0.0,
     "this_week": 0.0,
@@ -204,7 +207,7 @@
         "leads": 0.0,
         "trials": 0.0,
         "arrive": 0.0,
-        "signups": 0.0,
+        "signups": 0,
         "classes": 1.0,
         "promo": 0.0,
         "promo_leads": 0.0,
@@ -236,7 +239,7 @@
         "delta_leads": 0.0,
         "delta_trials": 0.0,
         "delta_arrive": 0.0,
-        "delta_signups": 0.0,
+        "delta_signups": 0,
         "delta_classes": -1.0,
         "delta_promo": 0.0,
         "delta_promo_leads": 0.0,
@@ -328,7 +331,7 @@
       "leads": 0.0,
       "trials": 0.0,
       "arrive": 0.0,
-      "signups": 0.0,
+      "signups": 0,
       "classes": 1.0,
       "promo": 0.0,
       "promo_leads": 0.0,
