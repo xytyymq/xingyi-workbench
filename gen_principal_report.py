@@ -59,23 +59,37 @@ def _load_monthly_goals():
     if _MONTHLY_GOALS_CACHE is not None:
         return _MONTHLY_GOALS_CACHE
     merged = {k: dict(v) for k, v in MONTHLY_GOALS.items()}
+
+    def _merge(raw):
+        if not isinstance(raw, dict):
+            return
+        for k, v in raw.items():
+            if k.startswith("_") or not isinstance(v, dict):
+                continue
+            slot = merged.setdefault(k, {})
+            for kk in ("renew", "venue", "signups"):
+                if isinstance(v.get(kk), (int, float)):
+                    slot[kk] = v[kk]
+
+    # ① 本地 data/monthly-goals.json（离线/网络异常时的兜底，最快）
+    try:
+        lp = os.path.join(HERE, "data", "monthly-goals.json")
+        if os.path.exists(lp):
+            with open(lp, "r", encoding="utf-8") as f:
+                _merge(json.load(f))
+    except Exception as e:
+        print(f"  [goals] 本地月度目标配置读取失败：{type(e).__name__}: {e}")
+
+    # ② 线上 data/monthly-goals.json（权威源：GitHub 上改完即刻生效，不用发版）
     tok = resolve_token()
     if tok:
         try:
             m = _gh(f"https://api.github.com/repos/{REPO}/contents/data/monthly-goals.json?ref={BRANCH}", tok)
             if m and m.get("content"):
                 import base64 as _b64
-                raw = json.loads(_b64.b64decode(m["content"]).decode("utf-8"))
-                if isinstance(raw, dict):
-                    for k, v in raw.items():
-                        if k.startswith("_") or not isinstance(v, dict):
-                            continue
-                        slot = merged.setdefault(k, {})
-                        for kk in ("renew", "venue", "signups"):
-                            if isinstance(v.get(kk), (int, float)):
-                                slot[kk] = v[kk]
+                _merge(json.loads(_b64.b64decode(m["content"]).decode("utf-8")))
         except Exception as e:
-            print(f"  [goals] 月度目标配置读取失败，用内置表兜底：{type(e).__name__}: {e}")
+            print(f"  [goals] 线上月度目标配置读取失败，用本地/内置表：{type(e).__name__}: {e}")
     _MONTHLY_GOALS_CACHE = merged
     return merged
 
