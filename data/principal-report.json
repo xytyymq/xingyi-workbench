@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-03 08:47",
-  "data_date": "2026-12-02",
-  "overall": "yellow",
+  "generated_at": "2026-12-04 08:42",
+  "data_date": "2026-12-03",
+  "overall": "red",
   "lights": [
     {
       "level": "yellow",
-      "text": "本月新报名 0/10 人，进度落后于时间线（应到 0.6）"
+      "text": "本月新报名 0/10 人，进度落后于时间线（应到 1.0）"
     },
     {
       "level": "yellow",
@@ -17,7 +17,7 @@
     }
   ],
   "funnel": {
-    "new_leads_today": 0,
+    "new_leads_today": 0.0,
     "trial_arrive_rate": null,
     "month_signups": 0,
     "month_pace_note": "落后于时间线"
@@ -50,12 +50,13 @@
       "derived": {
         "course": 0,
         "coach_enroll": 0,
+        "deposit": 0,
         "venue": 666,
         "string": 130
       },
       "venue_goal": 24000,
-      "total_goal": 52000,
-      "note": "含报名·续费·订金·散客场地·穿线；收款人仅作对账不计入营收。"
+      "total_goal": 66800,
+      "note": "含报名·续费·订金·散客场地·穿线；订金只算订金（待转营收，单列不并入职收）。课程实收=报名+续费；收款人仅作对账/教练业绩归属，不计入营收。《收支记账》已废弃，营收以本台账为准。"
     },
     "week": {
       "this_week": {
@@ -94,7 +95,16 @@
       }
     }
   },
-  "coach": [],
+  "coach": [
+    {
+      "level": "yellow",
+      "text": "今日带课但员工日报缺卡：张玉玲"
+    },
+    {
+      "level": "yellow",
+      "text": "今日有课但巡课记录为空——巡课未执行"
+    }
+  ],
   "boss_todos": [
     "2026-11-14｜邀约",
     "2026-11-12｜邀约",
@@ -104,22 +114,22 @@
   ],
   "cross_check": [
     {
-      "level": "green",
-      "text": "日报 vs 上课记录 数字一致，无打架"
+      "level": "red",
+      "text": "开课节数打架：日报报 1 节，上课记录实际 2 个班次（5 条学员记录），需核实"
     }
   ],
-  "callback": "刘宸、朱梦玥、彭嘉妤",
+  "callback": "邹书芸、黄文杰、刘宸",
   "video": {
-    "today": 0,
-    "this_week": 0,
-    "this_month": 0,
+    "today": 0.0,
+    "this_week": 0.0,
+    "this_month": 0.0,
     "latest_title": "",
     "latest_status": ""
   },
   "touch": {
-    "count": 5,
+    "count": 0.0,
     "types": "微信/群消息推送",
-    "feedback": "跟家长沟通寒假班"
+    "feedback": ""
   },
   "tice": {
     "month_done": 0,
@@ -129,82 +139,82 @@
     "total_students": 88,
     "latest_date": "2026-11-29",
     "latest_student": "韩子蓉",
-    "active_students": 6,
-    "month_plan": 5,
+    "active_students": 10,
+    "month_plan": 8,
     "rate": "0%"
   },
   "stringing": {
-    "month_count": 1,
-    "month_amount": 20,
-    "month_jobs": 1,
+    "month_count": 2,
+    "month_amount": 130.0,
+    "month_jobs": 2,
     "by_stringer": [
       {
         "stringer": "王双双",
-        "jobs": 1,
-        "count": 0,
-        "amount": 20
+        "jobs": 2,
+        "count": 0.0,
+        "amount": 130.0
       }
     ]
   },
   "week_rows": [
     {
-      "date": "11-26",
-      "leads": 0,
-      "trials": 0,
-      "arrive": 0,
-      "signups": 1,
-      "classes": 2
-    },
-    {
       "date": "11-27",
-      "leads": 0,
-      "trials": 0,
-      "arrive": 0,
-      "signups": 0,
-      "classes": 1
+      "leads": 0.0,
+      "trials": 0.0,
+      "arrive": 0.0,
+      "signups": 0.0,
+      "classes": 1.0
     },
     {
       "date": "11-28",
-      "leads": 0,
-      "trials": 0,
-      "arrive": 0,
-      "signups": 1,
-      "classes": 5
+      "leads": 0.0,
+      "trials": 0.0,
+      "arrive": 0.0,
+      "signups": 1.0,
+      "classes": 5.0
     },
     {
       "date": "11-29",
-      "leads": 0,
-      "trials": 0,
-      "arrive": 0,
-      "signups": 0,
-      "classes": 3
+      "leads": 0.0,
+      "trials": 0.0,
+      "arrive": 0.0,
+      "signups": 0.0,
+      "classes": 3.0
     },
     {
       "date": "11-30",
-      "leads": 0,
-      "trials": 0,
-      "arrive": 0,
-      "signups": 0,
-      "classes": 0
+      "leads": 0.0,
+      "trials": 0.0,
+      "arrive": 0.0,
+      "signups": 0.0,
+      "classes": 0.0
     },
     {
       "date": "12-01",
-      "leads": 0,
-      "trials": 0,
-      "arrive": 0,
-      "signups": 0,
-      "classes": 1
+      "leads": 0.0,
+      "trials": 0.0,
+      "arrive": 0.0,
+      "signups": 0.0,
+      "classes": 1.0
     },
     {
       "date": "12-02",
-      "leads": 0,
-      "trials": 0,
-      "arrive": 0,
-      "signups": 0,
-      "classes": 0
+      "leads": 0.0,
+      "trials": 0.0,
+      "arrive": 0.0,
+      "signups": 0.0,
+      "classes": 0.0
+    },
+    {
+      "date": "12-03",
+      "leads": 0.0,
+      "trials": 0.0,
+      "arrive": 0.0,
+      "signups": 0.0,
+      "classes": 1.0
     }
   ],
-  "week_summary": "本周合计：新线索 0 · 试课 0 · 报名 2 · 开课 12 节",
+  "week_summary": "本周合计：新线索 0 · 试课 0 · 报名 1 · 开课 11 节",
   "month_weeks": {
     "month": "2026-12",
     "weeks": [
@@ -213,17 +223,17 @@
         "label": "第1周 11/30–12/06",
         "start": "2026-11-30",
         "end": "2026-12-06",
-        "leads": 0,
-        "trials": 0,
-        "arrive": 0,
+        "leads": 0.0,
+        "trials": 0.0,
+        "arrive": 0.0,
         "signups": 0,
-        "classes": 1,
-        "promo": 0,
-        "promo_leads": 0,
-        "revenue": 306,
+        "classes": 2.0,
+        "promo": 0.0,
+        "promo_leads": 0.0,
+        "revenue": 796,
         "signup_revenue": 0,
         "arrive_rate": "—",
-        "days_filled": 2,
+        "days_filled": 3,
         "days_span": 6,
         "is_current": true
       },
@@ -245,14 +255,14 @@
         "days_filled": 0,
         "days_span": 7,
         "is_current": false,
-        "delta_leads": 0,
-        "delta_trials": 0,
-        "delta_arrive": 0,
+        "delta_leads": 0.0,
+        "delta_trials": 0.0,
+        "delta_arrive": 0.0,
         "delta_signups": 0,
-        "delta_classes": -1,
-        "delta_promo": 0,
-        "delta_promo_leads": 0,
-        "delta_revenue": -306
+        "delta_classes": -2.0,
+        "delta_promo": 0.0,
+        "delta_promo_leads": 0.0,
+        "delta_revenue": -796
       },
       {
         "idx": 3,
@@ -337,27 +347,27 @@
       }
     ],
     "totals": {
-      "leads": 0,
-      "trials": 0,
-      "arrive": 0,
+      "leads": 0.0,
+      "trials": 0.0,
+      "arrive": 0.0,
       "signups": 0,
-      "classes": 1,
-      "promo": 0,
-      "promo_leads": 0,
-      "revenue": 306,
+      "classes": 2.0,
+      "promo": 0.0,
+      "promo_leads": 0.0,
+      "revenue": 796,
       "signup_revenue": 0
     }
   },
   "promo": {
-    "today_promo": 0,
-    "today_leads": 0,
+    "today_promo": 0.0,
+    "today_leads": 0.0,
     "today_filled": true,
-    "week_promo": 0,
-    "week_leads": 0,
-    "week_days": 3,
-    "month_promo": 0,
-    "month_leads": 0,
-    "month_days": 2,
+    "week_promo": 0.0,
+    "week_leads": 0.0,
+    "week_days": 4,
+    "month_promo": 0.0,
+    "month_leads": 0.0,
+    "month_days": 3,
     "streak": 0,
     "target_daily": 1,
     "target_weekly": 5,
