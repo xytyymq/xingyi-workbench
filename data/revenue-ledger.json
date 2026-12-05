@@ -957,5 +957,33 @@
     "amount": "110",
     "type": "穿线",
     "collector": "王双双"
+  },
+  {
+    "date": "2026-12-05",
+    "name": "场地费",
+    "amount": "559.6",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-12-04",
+    "name": "穿线",
+    "amount": "135",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-12-04",
+    "name": "洪振宇",
+    "amount": "1780",
+    "type": "续费",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-12-04",
+    "name": "场地费",
+    "amount": "300",
+    "type": "报名",
+    "collector": "王双双"
   }
 ]
