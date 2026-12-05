@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-05 23:54",
+  "generated_at": "2026-12-06 00:20（口径修正）",
   "data_date": "2026-12-05",
   "overall": "red",
   "lights": [
     {
       "level": "yellow",
-      "text": "本月新报名 1/10 人，进度落后于时间线（应到 1.6）"
+      "text": "本月新报名 0/10 人，进度落后于时间线（应到 1.6）"
     },
     {
       "level": "yellow",
@@ -19,16 +19,16 @@
   "funnel": {
     "new_leads_today": 0.0,
     "trial_arrive_rate": null,
-    "month_signups": 1,
+    "month_signups": 0,
     "month_pace_note": "落后于时间线"
   },
   "stale_leads": [],
   "finance": {
     "renew": {
-      "month_amount": 2080.0,
-      "month_count": 2,
+      "month_amount": 1780.0,
+      "month_count": 1,
       "goal": 42800,
-      "goal_rate": "5%",
+      "goal_rate": "4%",
       "goal_source": "monthly",
       "note": "口径含报名（续费+报名=课程实收）；达成率分母为续费目标 ¥42,800。"
     },
@@ -39,16 +39,12 @@
       "net": 3570,
       "by_type": [
         {
-          "name": "报名",
-          "amount": 300
-        },
-        {
           "name": "续费",
           "amount": 1780
         },
         {
           "name": "散客/场地",
-          "amount": 1225
+          "amount": 1525
         },
         {
           "name": "穿线",
@@ -56,10 +52,10 @@
         }
       ],
       "derived": {
-        "course": 2080,
-        "coach_enroll": 2080,
+        "course": 1780,
+        "coach_enroll": 1780,
         "deposit": 0,
-        "venue": 1225,
+        "venue": 1525,
         "string": 265
       },
       "venue_goal": 24000,
@@ -71,16 +67,12 @@
         "total": 3668,
         "by_type": [
           {
-            "name": "报名",
-            "amount": 300
-          },
-          {
             "name": "续费",
             "amount": 1780
           },
           {
             "name": "散客/场地",
-            "amount": 1323
+            "amount": 1623
           },
           {
             "name": "穿线",
@@ -109,6 +101,69 @@
           }
         ]
       }
+    },
+    "ledger_audit": {
+      "total": 141,
+      "checks": [
+        {
+          "name": "关键字段完整",
+          "ok": true,
+          "msg": "date/name/amount/type 齐全"
+        },
+        {
+          "name": "金额合法",
+          "ok": true,
+          "msg": "全部为正数"
+        },
+        {
+          "name": "类型合法",
+          "ok": true,
+          "msg": "均在 4 类内"
+        },
+        {
+          "name": "月汇总勾稽",
+          "ok": true,
+          "msg": "month_total=3570 = Σby_type=3570"
+        },
+        {
+          "name": "重复检测",
+          "ok": false,
+          "msg": "9 组疑似重复（同日期+同名+同金额）"
+        },
+        {
+          "name": "收款人",
+          "ok": false,
+          "level": "warn",
+          "msg": "4 笔历史缺收款人（不影响营收，影响教练业绩归属）"
+        }
+      ],
+      "level": "red",
+      "missing_collector": [
+        {
+          "date": "2026-10-16",
+          "name": "盛呈栩",
+          "type": "报名",
+          "amount": 3080
+        },
+        {
+          "date": "2026-10-11",
+          "name": "黄文皓",
+          "type": "订金",
+          "amount": 300
+        },
+        {
+          "date": "2026-10-13",
+          "name": "刘伟",
+          "type": "报名",
+          "amount": 980
+        },
+        {
+          "date": "2026-10-21",
+          "name": "10.1—10.21场地费总共",
+          "type": "散客/场地",
+          "amount": 3859
+        }
+      ]
     }
   },
   "coach": [
@@ -242,12 +297,12 @@
         "leads": 0.0,
         "trials": 0.0,
         "arrive": 0.0,
-        "signups": 1,
+        "signups": 0,
         "classes": 14.0,
         "promo": 0.0,
         "promo_leads": 0.0,
         "revenue": 3570,
-        "signup_revenue": 2080,
+        "signup_revenue": 1780,
         "arrive_rate": "—",
         "days_filled": 4,
         "days_span": 6,
@@ -274,7 +329,7 @@
         "delta_leads": 0.0,
         "delta_trials": 0.0,
         "delta_arrive": 0.0,
-        "delta_signups": -1,
+        "delta_signups": 0,
         "delta_classes": -14.0,
         "delta_promo": 0.0,
         "delta_promo_leads": 0.0,
@@ -366,12 +421,12 @@
       "leads": 0.0,
       "trials": 0.0,
       "arrive": 0.0,
-      "signups": 1,
+      "signups": 0,
       "classes": 14.0,
       "promo": 0.0,
       "promo_leads": 0.0,
       "revenue": 3570,
-      "signup_revenue": 2080
+      "signup_revenue": 1780.0
     }
   },
   "promo": {
