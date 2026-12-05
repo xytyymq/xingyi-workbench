@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04 15:01（营收自动刷新）",
+  "generated_at": "2026-12-05 08:41",
   "data_date": "2026-12-03",
   "overall": "red",
   "lights": [
@@ -93,69 +93,6 @@
           }
         ]
       }
-    },
-    "ledger_audit": {
-      "total": 137,
-      "checks": [
-        {
-          "name": "关键字段完整",
-          "ok": true,
-          "msg": "date/name/amount/type 齐全"
-        },
-        {
-          "name": "金额合法",
-          "ok": true,
-          "msg": "全部为正数"
-        },
-        {
-          "name": "类型合法",
-          "ok": true,
-          "msg": "均在 4 类内"
-        },
-        {
-          "name": "月汇总勾稽",
-          "ok": true,
-          "msg": "month_total=796 = Σby_type=796"
-        },
-        {
-          "name": "重复检测",
-          "ok": false,
-          "msg": "9 组疑似重复（同日期+同名+同金额）"
-        },
-        {
-          "name": "收款人",
-          "ok": false,
-          "level": "warn",
-          "msg": "4 笔历史缺收款人（不影响营收，影响教练业绩归属）"
-        }
-      ],
-      "level": "red",
-      "missing_collector": [
-        {
-          "date": "2026-10-16",
-          "name": "盛呈栩",
-          "type": "报名",
-          "amount": 3080
-        },
-        {
-          "date": "2026-10-11",
-          "name": "黄文皓",
-          "type": "订金",
-          "amount": 300
-        },
-        {
-          "date": "2026-10-13",
-          "name": "刘伟",
-          "type": "报名",
-          "amount": 980
-        },
-        {
-          "date": "2026-10-21",
-          "name": "10.1—10.21场地费总共",
-          "type": "散客/场地",
-          "amount": 3859
-        }
-      ]
     }
   },
   "coach": [
@@ -181,7 +118,7 @@
       "text": "开课节数打架：日报报 1 节，上课记录实际 2 个班次（5 条学员记录），需核实"
     }
   ],
-  "callback": "邹书芸、黄文杰、刘宸",
+  "callback": "高筠皓、侯霁桐、朱梦玥",
   "video": {
     "today": 0.0,
     "this_week": 0.0,
@@ -202,8 +139,8 @@
     "total_students": 88,
     "latest_date": "2026-11-29",
     "latest_student": "韩子蓉",
-    "active_students": 10,
-    "month_plan": 8,
+    "active_students": 15,
+    "month_plan": 12,
     "rate": "0%"
   },
   "stringing": {
@@ -290,7 +227,7 @@
         "trials": 0.0,
         "arrive": 0.0,
         "signups": 0,
-        "classes": 2.0,
+        "classes": 10.0,
         "promo": 0.0,
         "promo_leads": 0.0,
         "revenue": 796,
@@ -322,7 +259,7 @@
         "delta_trials": 0.0,
         "delta_arrive": 0.0,
         "delta_signups": 0,
-        "delta_classes": -2.0,
+        "delta_classes": -10.0,
         "delta_promo": 0.0,
         "delta_promo_leads": 0.0,
         "delta_revenue": -796
@@ -414,7 +351,7 @@
       "trials": 0.0,
       "arrive": 0.0,
       "signups": 0,
-      "classes": 2.0,
+      "classes": 10.0,
       "promo": 0.0,
       "promo_leads": 0.0,
       "revenue": 796,
