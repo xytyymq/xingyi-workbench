@@ -4185,6 +4185,26 @@
           "clear": 3
         },
         "note": ""
+      },
+      {
+        "date": "2026-12-06",
+        "m": {
+          "height": 144,
+          "sitReach": 7,
+          "singleStand": 74.23,
+          "wallSquat": 128.64,
+          "posture": "正常/正常/正常",
+          "run50": 15.33,
+          "standingJump": 183,
+          "verticalJump": 195,
+          "rope": 118,
+          "swing15": 10,
+          "footwork": 22.85,
+          "serve": 2,
+          "rally": 12,
+          "clear": 1
+        },
+        "note": ""
       }
     ],
     "lessons": []
