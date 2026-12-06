@@ -1,143 +1,1010 @@
 [
-  {"date":"2026-10-17","name":"黄俊安","amount":"300","type":"订金","collector":"未记录"},
-  {"date":"2026-10-17","name":"谢晨希","amount":"300","type":"订金","collector":"未记录"},
-  {"date":"2026-10-19","name":"穿线·BG65","amount":"50","type":"穿线","collector":"江教练"},
-  {"date":"2026-10-17","name":"穿线·自带线","amount":"50","type":"穿线","collector":"江教练"},
-  {"date":"2026-10-16","name":"盛呈栩","amount":"3080","type":"报名","collector":""},
-  {"date":"2026-10-11","name":"黄文皓","amount":"300","type":"订金","collector":""},
-  {"date":"2026-10-13","name":"刘伟","amount":"980","type":"报名","collector":""},
-  {"date":"2026-10-21","name":"10.1—10.21场地费总共","amount":"3859.28","type":"散客/场地","collector":""},
-  {"date":"2026-10-23","name":"穿线XB63","amount":"70","type":"穿线","collector":"江教练"},
-  {"date":"2026-10-23","name":"coco场地","amount":"200","type":"散客/场地","collector":"张玉玲"},
-  {"date":"2026-10-23","name":"穿线BG65","amount":"50","type":"穿线","collector":"张玉玲"},
-  {"date":"2026-10-23","name":"万梓琪","amount":"300","type":"续费","collector":"张玉玲"},
-  {"date":"2026-10-23","name":"黄俊安","amount":"5380","type":"续费","collector":"张玉玲"},
-  {"date":"2026-10-23","name":"老朱","amount":"120","type":"散客/场地","collector":"桂飞"},
-  {"date":"2026-10-21","name":"10.1—10.21场地费总共","amount":"3859.28","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-10-24","name":"方太两片场地","amount":"200","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-10-24","name":"阿伦订场","amount":"100","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-10-24","name":"下午场两小时","amount":"96","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-10-24","name":"下午场会员饶涛一小时","amount":"42.24","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-10-24","name":"聪哥自带线","amount":"10","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-10-24","name":"晚场现场接龙（女）","amount":"10","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-10-25","name":"下午场一小时","amount":"48","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-10-25","name":"吴帛珅","amount":"5680","type":"报名","collector":"张玉玲"},
-  {"date":"2026-10-25","name":"BG65+手胶","amount":"65","type":"穿线","collector":"王双双"},
-  {"date":"2026-10-25","name":"熊安然","amount":"5680","type":"续费","collector":"王双双"},
-  {"date":"2026-10-25","name":"BG65+手胶","amount":"65","type":"穿线","collector":"桂飞"},
-  {"date":"2026-10-26","name":"bg65","amount":"50","type":"穿线","collector":"桂飞"},
-  {"date":"2026-10-26","name":"ab线","amount":"70","type":"穿线","collector":"王双双"},
-  {"date":"2026-10-25","name":"订场一小时","amount":"68","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-10-26","name":"coco场地费","amount":"200","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-10-26","name":"散场接龙(3男3女）","amount":"60","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-10-27","name":"方太","amount":"200","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-10-27","name":"散场接龙（1男2女）","amount":"35","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-10-28","name":"coco","amount":"100","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-10-28","name":"会员饶涛一小时","amount":"59.84","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-10-28","name":"接龙10个人","amount":"100","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-10-29","name":"方太2片场","amount":"200","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-10-29","name":"下午三人","amount":"30","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-10-29","name":"会员（王倩充300）","amount":"90","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-10-29","name":"bg65","amount":"50","type":"穿线","collector":"王双双"},
-  {"date":"2026-10-29","name":"客人包场","amount":"110","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-10-29","name":"bg65","amount":"50","type":"穿线","collector":"张玉玲"},
-  {"date":"2026-10-31","name":"文姐订场","amount":"100","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-10-31","name":"bg65","amount":"50","type":"穿线","collector":"王双双"},
-  {"date":"2026-10-31","name":"熊一鸣","amount":"5680","type":"续费","collector":"王双双"},
-  {"date":"2026-10-31","name":"下午场两小时","amount":"96","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-01","name":"下午场一共","amount":"145","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-02","name":"会员0077一个半小时下午","amount":"35.7","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-02","name":"coco俱乐部","amount":"100","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-03","name":"高筠皓","amount":"1980","type":"续费","collector":"王双双"},
-  {"date":"2026-11-03","name":"方太2片场","amount":"200","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-03","name":"bg65ti","amount":"55","type":"穿线","collector":"王双双"},
-  {"date":"2026-11-04","name":"coco","amount":"100","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-04","name":"bg65","amount":"50","type":"穿线","collector":"王双双"},
-  {"date":"2026-11-04","name":"散场接龙10元一人","amount":"110","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-10-16","name":"盛呈栩","amount":"3080","type":"报名","collector":"王双双"},
-  {"date":"2026-10-13","name":"刘伟","amount":"980","type":"报名","collector":"王双双"},
-  {"date":"2026-10-11","name":"黄文皓","amount":"300","type":"订金","collector":"王双双"},
-  {"date":"2026-11-05","name":"方太2片","amount":"200","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-05","name":"bg65","amount":"50","type":"穿线","collector":"王双双"},
-  {"date":"2026-11-05","name":"自带线","amount":"30","type":"穿线","collector":"王双双"},
-  {"date":"2026-11-06","name":"coco俱乐部","amount":"100","type":"散客/场地","collector":"张玉玲"},
-  {"date":"2026-11-07","name":"方太2片场","amount":"200","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-07","name":"66n","amount":"60","type":"穿线","collector":"王双双"},
-  {"date":"2026-11-07","name":"bg65","amount":"50","type":"穿线","collector":"王双双"},
-  {"date":"2026-11-08","name":"下午散场","amount":"90","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-08","name":"晚上散场","amount":"90","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-08","name":"刘宸（一周两节 年卡）","amount":"5680","type":"报名","collector":"王双双"},
-  {"date":"2026-11-09","name":"会员0077两小时","amount":"47.6","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-09","name":"coco1片场","amount":"100","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-09","name":"9人场地接龙","amount":"117","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-09","name":"毕律师xb63","amount":"70","type":"穿线","collector":"王双双"},
-  {"date":"2026-11-10","name":"张宸浠（充卡）","amount":"500","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-10","name":"丁哥（自带线+护线管）","amount":"50","type":"穿线","collector":"王双双"},
-  {"date":"2026-11-10","name":"方太2片","amount":"200","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-10","name":"散场","amount":"195","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-10-17","name":"黄俊安","amount":"300","type":"订金","collector":"王双双"},
-  {"date":"2026-10-17","name":"谢晨希","amount":"300","type":"订金","collector":"王双双"},
-  {"date":"2026-11-11","name":"自带线+护线管","amount":"50","type":"穿线","collector":"王双双"},
-  {"date":"2026-11-11","name":"coco俱乐部","amount":"200","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-11","name":"老朱","amount":"100","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-10","name":"0077（私教课1v1）","amount":"1000","type":"报名","collector":"王双双"},
-  {"date":"2026-11-12","name":"周语安","amount":"1780","type":"续费","collector":"王双双"},
-  {"date":"2026-11-12","name":"bg65","amount":"50","type":"穿线","collector":"王双双"},
-  {"date":"2026-11-12","name":"65ti","amount":"55","type":"穿线","collector":"王双双"},
-  {"date":"2026-11-12","name":"方太2片场","amount":"200","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-13","name":"场地费","amount":"114","type":"穿线","collector":"王双双"},
-  {"date":"2026-11-13","name":"自带线","amount":"50","type":"穿线","collector":"王双双"},
-  {"date":"2026-11-12","name":"柳哥65ti","amount":"55","type":"穿线","collector":"王双双"},
-  {"date":"2026-11-12","name":"熊风bg65","amount":"50","type":"穿线","collector":"王双双"},
-  {"date":"2026-11-13","name":"散场","amount":"114","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-13","name":"自带线+护线管","amount":"50","type":"穿线","collector":"王双双"},
-  {"date":"2026-11-13","name":"黄俊安妈妈（毛毛球俱乐部）","amount":"1000","type":"报名","collector":"王双双"},
-  {"date":"2026-11-14","name":"方太2片场","amount":"200","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-15","name":"场地接龙","amount":"354.6","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-16","name":"bg65黄老师","amount":"50","type":"穿线","collector":"王双双"},
-  {"date":"2026-11-16","name":"今晚所有场地费","amount":"328.8","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-17","name":"徐亦硕","amount":"5680","type":"报名","collector":"王双双"},
-  {"date":"2026-11-17","name":"方太场地2片","amount":"200","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-17","name":"场地费（会员）","amount":"136.84","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-17","name":"bg80","amount":"60","type":"穿线","collector":"王双双"},
-  {"date":"2026-11-18","name":"bg65","amount":"50","type":"穿线","collector":"王双双"},
-  {"date":"2026-11-18","name":"场地一共","amount":"465.8","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-19","name":"朱思然续费48节","amount":"3080","type":"续费","collector":"王双双"},
-  {"date":"2026-11-19","name":"场地","amount":"170","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-19","name":"方太2片","amount":"200","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-20","name":"场地接龙","amount":"511.6","type":"散客/场地","collector":"张玉玲"},
-  {"date":"2026-11-20","name":"66n","amount":"60","type":"穿线","collector":"张玉玲"},
-  {"date":"2026-11-21","name":"场地一共","amount":"345","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-21","name":"xb65","amount":"70","type":"穿线","collector":"王双双"},
-  {"date":"2026-11-22","name":"bg65","amount":"50","type":"穿线","collector":"王双双"},
-  {"date":"2026-11-22","name":"场地费","amount":"48","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-23","name":"65ti","amount":"55","type":"穿线","collector":"王双双"},
-  {"date":"2026-11-23","name":"场地费","amount":"200","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-24","name":"场地","amount":"220","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-24","name":"65ti","amount":"55","type":"穿线","collector":"王双双"},
-  {"date":"2026-11-25","name":"万梓琪","amount":"2780","type":"报名","collector":"王双双"},
-  {"date":"2026-11-25","name":"场地费","amount":"400.8","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-25","name":"65ti","amount":"55","type":"穿线","collector":"王双双"},
-  {"date":"2026-11-25","name":"bg65+bg65+2个手胶","amount":"130","type":"穿线","collector":"王双双"},
-  {"date":"2026-11-13","name":"黄俊安妈妈毛毛球会员","amount":"1000","type":"报名","collector":"王双双"},
-  {"date":"2026-11-14","name":"方太2片场","amount":"200","type":"报名","collector":"王双双"},
-  {"date":"2026-11-26","name":"丁茂煊","amount":"1780","type":"报名","collector":"王双双"},
-  {"date":"2026-11-26","name":"场地费","amount":"250","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-26","name":"65ti","amount":"55","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-27","name":"场地费一共","amount":"325","type":"散客/场地","collector":"张玉玲"},
-  {"date":"2026-11-27","name":"bg80","amount":"60","type":"穿线","collector":"张玉玲"},
-  {"date":"2026-11-28","name":"穿线（自带线）","amount":"40","type":"穿线","collector":"王双双"},
-  {"date":"2026-11-28","name":"洪振新","amount":"5680","type":"续费","collector":"王双双"},
-  {"date":"2026-11-28","name":"场地费","amount":"101","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-29","name":"场地费","amount":"52","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-11-30","name":"场地费","amount":"98","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-12-01","name":"场地费","amount":"60","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-12-02","name":"手工费","amount":"20","type":"穿线","collector":"王双双"},
-  {"date":"2026-12-02","name":"场地费","amount":"225.6","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-12-03","name":"场地费","amount":"380","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-12-03","name":"bg65+66","amount":"110","type":"穿线","collector":"王双双"},
-  {"date":"2026-12-05","name":"场地费","amount":"559.6","type":"散客/场地","collector":"王双双"},
-  {"date":"2026-12-04","name":"穿线","amount":"135","type":"穿线","collector":"王双双"},
-  {"date":"2026-12-04","name":"洪振宇","amount":"1780","type":"续费","collector":"王双双"},
-  {"date":"2026-12-04","name":"场地费","amount":"300","type":"散客/场地","collector":"王双双"}
+  {
+    "date": "2026-10-17",
+    "name": "黄俊安",
+    "amount": "300",
+    "type": "订金",
+    "collector": "未记录"
+  },
+  {
+    "date": "2026-10-17",
+    "name": "谢晨希",
+    "amount": "300",
+    "type": "订金",
+    "collector": "未记录"
+  },
+  {
+    "date": "2026-10-19",
+    "name": "穿线·BG65",
+    "amount": "50",
+    "type": "穿线",
+    "collector": "江教练"
+  },
+  {
+    "date": "2026-10-17",
+    "name": "穿线·自带线",
+    "amount": "50",
+    "type": "穿线",
+    "collector": "江教练"
+  },
+  {
+    "date": "2026-10-16",
+    "name": "盛呈栩",
+    "amount": "3080",
+    "type": "报名",
+    "collector": ""
+  },
+  {
+    "date": "2026-10-11",
+    "name": "黄文皓",
+    "amount": "300",
+    "type": "订金",
+    "collector": ""
+  },
+  {
+    "date": "2026-10-13",
+    "name": "刘伟",
+    "amount": "980",
+    "type": "报名",
+    "collector": ""
+  },
+  {
+    "date": "2026-10-21",
+    "name": "10.1—10.21场地费总共",
+    "amount": "3859.28",
+    "type": "散客/场地",
+    "collector": ""
+  },
+  {
+    "date": "2026-10-23",
+    "name": "穿线XB63",
+    "amount": "70",
+    "type": "穿线",
+    "collector": "江教练"
+  },
+  {
+    "date": "2026-10-23",
+    "name": "coco场地",
+    "amount": "200",
+    "type": "散客/场地",
+    "collector": "张玉玲"
+  },
+  {
+    "date": "2026-10-23",
+    "name": "穿线BG65",
+    "amount": "50",
+    "type": "穿线",
+    "collector": "张玉玲"
+  },
+  {
+    "date": "2026-10-23",
+    "name": "万梓琪",
+    "amount": "300",
+    "type": "续费",
+    "collector": "张玉玲"
+  },
+  {
+    "date": "2026-10-23",
+    "name": "黄俊安",
+    "amount": "5380",
+    "type": "续费",
+    "collector": "张玉玲"
+  },
+  {
+    "date": "2026-10-23",
+    "name": "老朱",
+    "amount": "120",
+    "type": "散客/场地",
+    "collector": "桂飞"
+  },
+  {
+    "date": "2026-10-21",
+    "name": "10.1—10.21场地费总共",
+    "amount": "3859.28",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-24",
+    "name": "方太两片场地",
+    "amount": "200",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-24",
+    "name": "阿伦订场",
+    "amount": "100",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-24",
+    "name": "下午场两小时",
+    "amount": "96",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-24",
+    "name": "下午场会员饶涛一小时",
+    "amount": "42.24",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-24",
+    "name": "聪哥自带线",
+    "amount": "10",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-24",
+    "name": "晚场现场接龙（女）",
+    "amount": "10",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-25",
+    "name": "下午场一小时",
+    "amount": "48",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-25",
+    "name": "吴帛珅",
+    "amount": "5680",
+    "type": "报名",
+    "collector": "张玉玲"
+  },
+  {
+    "date": "2026-10-25",
+    "name": "BG65+手胶",
+    "amount": "65",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-25",
+    "name": "熊安然",
+    "amount": "5680",
+    "type": "续费",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-25",
+    "name": "BG65+手胶",
+    "amount": "65",
+    "type": "穿线",
+    "collector": "桂飞"
+  },
+  {
+    "date": "2026-10-26",
+    "name": "bg65",
+    "amount": "50",
+    "type": "穿线",
+    "collector": "桂飞"
+  },
+  {
+    "date": "2026-10-26",
+    "name": "ab线",
+    "amount": "70",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-25",
+    "name": "订场一小时",
+    "amount": "68",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-26",
+    "name": "coco场地费",
+    "amount": "200",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-26",
+    "name": "散场接龙(3男3女）",
+    "amount": "60",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-27",
+    "name": "方太",
+    "amount": "200",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-27",
+    "name": "散场接龙（1男2女）",
+    "amount": "35",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-28",
+    "name": "coco",
+    "amount": "100",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-28",
+    "name": "会员饶涛一小时",
+    "amount": "59.84",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-28",
+    "name": "接龙10个人",
+    "amount": "100",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-29",
+    "name": "方太2片场",
+    "amount": "200",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-29",
+    "name": "下午三人",
+    "amount": "30",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-29",
+    "name": "会员（王倩充300）",
+    "amount": "90",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-29",
+    "name": "bg65",
+    "amount": "50",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-29",
+    "name": "客人包场",
+    "amount": "110",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-29",
+    "name": "bg65",
+    "amount": "50",
+    "type": "穿线",
+    "collector": "张玉玲"
+  },
+  {
+    "date": "2026-10-31",
+    "name": "文姐订场",
+    "amount": "100",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-31",
+    "name": "bg65",
+    "amount": "50",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-31",
+    "name": "熊一鸣",
+    "amount": "5680",
+    "type": "续费",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-31",
+    "name": "下午场两小时",
+    "amount": "96",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-01",
+    "name": "下午场一共",
+    "amount": "145",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-02",
+    "name": "会员0077一个半小时下午",
+    "amount": "35.7",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-02",
+    "name": "coco俱乐部",
+    "amount": "100",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-03",
+    "name": "高筠皓",
+    "amount": "1980",
+    "type": "续费",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-03",
+    "name": "方太2片场",
+    "amount": "200",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-03",
+    "name": "bg65ti",
+    "amount": "55",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-04",
+    "name": "coco",
+    "amount": "100",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-04",
+    "name": "bg65",
+    "amount": "50",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-04",
+    "name": "散场接龙10元一人",
+    "amount": "110",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-16",
+    "name": "盛呈栩",
+    "amount": "3080",
+    "type": "报名",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-13",
+    "name": "刘伟",
+    "amount": "980",
+    "type": "报名",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-11",
+    "name": "黄文皓",
+    "amount": "300",
+    "type": "订金",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-05",
+    "name": "方太2片",
+    "amount": "200",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-05",
+    "name": "bg65",
+    "amount": "50",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-05",
+    "name": "自带线",
+    "amount": "30",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-06",
+    "name": "coco俱乐部",
+    "amount": "100",
+    "type": "散客/场地",
+    "collector": "张玉玲"
+  },
+  {
+    "date": "2026-11-07",
+    "name": "方太2片场",
+    "amount": "200",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-07",
+    "name": "66n",
+    "amount": "60",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-07",
+    "name": "bg65",
+    "amount": "50",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-08",
+    "name": "下午散场",
+    "amount": "90",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-08",
+    "name": "晚上散场",
+    "amount": "90",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-08",
+    "name": "刘宸（一周两节 年卡）",
+    "amount": "5680",
+    "type": "报名",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-09",
+    "name": "会员0077两小时",
+    "amount": "47.6",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-09",
+    "name": "coco1片场",
+    "amount": "100",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-09",
+    "name": "9人场地接龙",
+    "amount": "117",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-09",
+    "name": "毕律师xb63",
+    "amount": "70",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-10",
+    "name": "张宸浠（充卡）",
+    "amount": "500",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-10",
+    "name": "丁哥（自带线+护线管）",
+    "amount": "50",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-10",
+    "name": "方太2片",
+    "amount": "200",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-10",
+    "name": "散场",
+    "amount": "195",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-17",
+    "name": "黄俊安",
+    "amount": "300",
+    "type": "订金",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-10-17",
+    "name": "谢晨希",
+    "amount": "300",
+    "type": "订金",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-11",
+    "name": "自带线+护线管",
+    "amount": "50",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-11",
+    "name": "coco俱乐部",
+    "amount": "200",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-11",
+    "name": "老朱",
+    "amount": "100",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-10",
+    "name": "0077（私教课1v1）",
+    "amount": "1000",
+    "type": "报名",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-12",
+    "name": "周语安",
+    "amount": "1780",
+    "type": "续费",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-12",
+    "name": "bg65",
+    "amount": "50",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-12",
+    "name": "65ti",
+    "amount": "55",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-12",
+    "name": "方太2片场",
+    "amount": "200",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-13",
+    "name": "场地费",
+    "amount": "114",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-13",
+    "name": "自带线",
+    "amount": "50",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-12",
+    "name": "柳哥65ti",
+    "amount": "55",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-12",
+    "name": "熊风bg65",
+    "amount": "50",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-13",
+    "name": "散场",
+    "amount": "114",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-13",
+    "name": "自带线+护线管",
+    "amount": "50",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-13",
+    "name": "黄俊安妈妈（毛毛球俱乐部）",
+    "amount": "1000",
+    "type": "报名",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-14",
+    "name": "方太2片场",
+    "amount": "200",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-15",
+    "name": "场地接龙",
+    "amount": "354.6",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-16",
+    "name": "bg65黄老师",
+    "amount": "50",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-16",
+    "name": "今晚所有场地费",
+    "amount": "328.8",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-17",
+    "name": "徐亦硕",
+    "amount": "5680",
+    "type": "报名",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-17",
+    "name": "方太场地2片",
+    "amount": "200",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-17",
+    "name": "场地费（会员）",
+    "amount": "136.84",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-17",
+    "name": "bg80",
+    "amount": "60",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-18",
+    "name": "bg65",
+    "amount": "50",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-18",
+    "name": "场地一共",
+    "amount": "465.8",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-19",
+    "name": "朱思然续费48节",
+    "amount": "3080",
+    "type": "续费",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-19",
+    "name": "场地",
+    "amount": "170",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-19",
+    "name": "方太2片",
+    "amount": "200",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-20",
+    "name": "场地接龙",
+    "amount": "511.6",
+    "type": "散客/场地",
+    "collector": "张玉玲"
+  },
+  {
+    "date": "2026-11-20",
+    "name": "66n",
+    "amount": "60",
+    "type": "穿线",
+    "collector": "张玉玲"
+  },
+  {
+    "date": "2026-11-21",
+    "name": "场地一共",
+    "amount": "345",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-21",
+    "name": "xb65",
+    "amount": "70",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-22",
+    "name": "bg65",
+    "amount": "50",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-22",
+    "name": "场地费",
+    "amount": "48",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-23",
+    "name": "65ti",
+    "amount": "55",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-23",
+    "name": "场地费",
+    "amount": "200",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-24",
+    "name": "场地",
+    "amount": "220",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-24",
+    "name": "65ti",
+    "amount": "55",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-25",
+    "name": "万梓琪",
+    "amount": "2780",
+    "type": "报名",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-25",
+    "name": "场地费",
+    "amount": "400.8",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-25",
+    "name": "65ti",
+    "amount": "55",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-25",
+    "name": "bg65+bg65+2个手胶",
+    "amount": "130",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-13",
+    "name": "黄俊安妈妈毛毛球会员",
+    "amount": "1000",
+    "type": "报名",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-14",
+    "name": "方太2片场",
+    "amount": "200",
+    "type": "报名",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-26",
+    "name": "丁茂煊",
+    "amount": "1780",
+    "type": "报名",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-26",
+    "name": "场地费",
+    "amount": "250",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-26",
+    "name": "65ti",
+    "amount": "55",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-27",
+    "name": "场地费一共",
+    "amount": "325",
+    "type": "散客/场地",
+    "collector": "张玉玲"
+  },
+  {
+    "date": "2026-11-27",
+    "name": "bg80",
+    "amount": "60",
+    "type": "穿线",
+    "collector": "张玉玲"
+  },
+  {
+    "date": "2026-11-28",
+    "name": "穿线（自带线）",
+    "amount": "40",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-28",
+    "name": "洪振新",
+    "amount": "5680",
+    "type": "续费",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-28",
+    "name": "场地费",
+    "amount": "101",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-29",
+    "name": "场地费",
+    "amount": "52",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-11-30",
+    "name": "场地费",
+    "amount": "98",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-12-01",
+    "name": "场地费",
+    "amount": "60",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-12-02",
+    "name": "手工费",
+    "amount": "20",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-12-02",
+    "name": "场地费",
+    "amount": "225.6",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-12-03",
+    "name": "场地费",
+    "amount": "380",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-12-03",
+    "name": "bg65+66",
+    "amount": "110",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-12-05",
+    "name": "场地费",
+    "amount": "559.6",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-12-04",
+    "name": "穿线",
+    "amount": "135",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-12-04",
+    "name": "洪振宇",
+    "amount": "1780",
+    "type": "续费",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-12-04",
+    "name": "场地费",
+    "amount": "300",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-12-06",
+    "name": "场地费",
+    "amount": "236.8",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-12-06",
+    "name": "穿线",
+    "amount": "30",
+    "type": "穿线",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-12-06",
+    "name": "于菀然 于菀昕体能课订金",
+    "amount": "398",
+    "type": "订金",
+    "collector": "王双双"
+  }
 ]
