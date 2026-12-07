@@ -1006,5 +1006,19 @@
     "amount": "398",
     "type": "订金",
     "collector": "王双双"
+  },
+  {
+    "date": "2026-12-07",
+    "name": "场地费",
+    "amount": "352",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-12-07",
+    "name": "自带线",
+    "amount": "20",
+    "type": "穿线",
+    "collector": "王双双"
   }
 ]
