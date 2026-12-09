@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08 15:01（营收自动刷新）",
+  "generated_at": "2026-12-09 21:15（营收自动刷新）",
   "data_date": "2026-12-07",
   "overall": "yellow",
   "lights": [
@@ -30,7 +30,7 @@
     },
     "revenue": {
       "month_total": 4607,
-      "today_total": 0,
+      "today_total": 372,
       "refund": 0,
       "net": 4607,
       "by_type": [
@@ -54,12 +54,13 @@
       "derived": {
         "course": 1780,
         "coach_enroll": 1780,
+        "deposit": 398,
         "venue": 2114,
         "string": 315
       },
       "venue_goal": 24000,
-      "total_goal": 52000,
-      "note": "含报名·续费·订金·散客场地·穿线；收款人仅作对账不计入营收。"
+      "total_goal": 66800,
+      "note": "含报名·续费·订金·散客场地·穿线；订金只算订金（待转营收，单列不并入职收）。课程实收=报名+续费；收款人仅作对账/教练业绩归属，不计入营收。《收支记账》已废弃，营收以本台账为准。"
     },
     "week": {
       "this_week": {
