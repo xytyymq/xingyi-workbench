@@ -689,6 +689,7 @@
 
 
   <div class="quick">
+<a href="todo.html" target="_blank" rel="noopener">📌 待办 <span id="todoBadge" style="background:var(--coral);border-radius:10px;padding:1px 6px;font-size:11px;">–</span></a>
 
 
 
@@ -755,6 +756,10 @@
 
 
     <div class="today-strip">
+<a class="today-badge" href="todo.html" target="_blank" rel="noopener">
+        <div class="tb-num">📌 我的待办 <span id="todoBadge2" style="color:var(--coral);">–</span> 项</div>
+        <div class="tb-label">自动汇入 + 手动 · 勾掉就少一件</div>
+      </a>
 
 
 
@@ -1722,6 +1727,16 @@
 
 
 
+
+// 待办角标：读 todos.json 手动未完成数
+(function loadTodoBadge(){
+  var b=document.getElementById('todoBadge'), b2=document.getElementById('todoBadge2');
+  if(!b&&!b2) return;
+  fetch('data/todos.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+    var m=(j&&Array.isArray(j.manual))?j.manual.filter(function(x){return !x.done;}).length:0;
+    var t=String(m); if(b)b.textContent=t; if(b2)b2.textContent=t;
+  }).catch(function(){ if(b)b.textContent='·'; if(b2)b2.textContent='·'; });
+})();
 </script>
 
 
