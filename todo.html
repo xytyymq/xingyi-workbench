@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>星羿 · 待办中心</title>
+<meta name="theme-color" content="#0f766e">
+<style>
+:root{
+  --ink:#0f201d;--sub:#5b6b67;--muted:#8aa09a;
+  --teal-900:#0b3d38;--teal-700:#0f766e;--teal-500:#14b8a6;--teal-100:#d6f3ec;
+  --mint-50:#f1faf7;--card:#fff;--line:#e3ece9;
+  --coral:#ef7d4f;--coral-soft:#fdeee6;
+  --gold:#e0a93b;--good:#16a34a;--bad:#dc2626;
+  --radius:16px;--shadow:0 2px 10px rgba(15,32,29,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--mint-50);color:var(--ink);line-height:1.65;font-size:15px;padding-bottom:40px}
+.xy-topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.xy-topbar .brand{font-weight:800;font-size:14px;color:var(--teal-700)}
+.xy-topbar .tag{font-size:11px;color:var(--teal-700);background:var(--teal-100);padding:4px 10px;border-radius:20px;font-weight:700}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px}
+.hero{margin:18px 0 14px;background:linear-gradient(135deg,var(--teal-900),var(--teal-700));color:#fff;
+  border-radius:var(--radius);padding:20px 18px;box-shadow:var(--shadow)}
+.hero h1{margin:0;font-size:21px;font-weight:800}
+.hero p{margin:6px 0 0;font-size:12.5px;opacity:.9}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:16px}
+.stat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:12px;padding:10px 8px;text-align:center}
+.stat .n{font-size:24px;font-weight:800;line-height:1.1}
+.stat .l{font-size:11.5px;opacity:.85;margin-top:2px}
+.stat.warn{background:rgba(220,38,38,.28);border-color:rgba(255,180,180,.5)}
+.stat.done{background:rgba(22,163,74,.28);border-color:rgba(180,255,200,.5)}
+.sec{margin-top:22px}
+.sec-title{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;color:var(--teal-700);margin:0 0 11px}
+.sec-title .bar{width:4px;height:18px;background:var(--coral);border-radius:3px}
+.sec-title .hint{font-size:11.5px;font-weight:600;color:var(--muted);margin-left:auto}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:9px;
+  box-shadow:var(--shadow);display:flex;align-items:flex-start;gap:11px;transition:transform .15s}
+.item:active{transform:translateY(-1px)}
+.item.overdue{border-color:var(--coral);background:var(--coral-soft)}
+.item.finished{opacity:.55}
+.chk{width:20px;height:20px;border-radius:6px;border:2px solid var(--teal-500);flex:none;margin-top:2px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;background:#fff;padding:0;font-size:13px;color:#fff}
+.chk.on{background:var(--good);border-color:var(--good)}
+.item .body{flex:1;min-width:0}
+.item .txt{font-size:14px;font-weight:700;line-height:1.45}
+.item.finished .txt{text-decoration:line-through;color:var(--sub)}
+.item .sub{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+.item a.go{display:inline-block;margin-top:6px;font-size:11.5px;color:var(--teal-700);text-decoration:none;
+  background:var(--teal-100);border-radius:8px;padding:3px 10px;font-weight:700}
+.badge{font-size:11px;font-weight:700;border-radius:20px;padding:2px 9px;flex:none;white-space:nowrap}
+.badge.red{color:var(--bad);background:#fee2e2}
+.badge.orange{color:var(--coral);background:var(--coral-soft)}
+.badge.gray{color:var(--sub);background:#eef2f0}
+.pri{display:inline-block;font-size:10.5px;font-weight:800;border-radius:6px;padding:1px 7px;margin-right:6px;vertical-align:middle}
+.pri.high{color:#fff;background:var(--bad)}
+.pri.mid{color:#fff;background:var(--gold)}
+.pri.low{color:var(--sub);background:#eef2f0}
+.addbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+.addbox input,.addbox select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;
+  font-family:inherit;background:#fff;color:var(--ink);margin-bottom:9px}
+.addbox .row{display:flex;gap:9px}
+.addbox .row>*{flex:1;min-width:0}
+.btn{width:100%;border:none;border-radius:10px;padding:11px;font-size:14px;font-weight:800;font-family:inherit;
+  background:var(--teal-700);color:#fff;cursor:pointer}
+.btn:active{background:var(--teal-900)}
+.btn.ghost{background:var(--teal-100);color:var(--teal-700)}
+.del{border:none;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;padding:2px 4px;flex:none}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:22px 10px;background:var(--card);
+  border:1px dashed var(--line);border-radius:14px}
+.status{text-align:center;font-size:11.5px;color:var(--muted);margin:14px 0 4px;min-height:18px}
+.status.err{color:var(--bad)}
+.gate{max-width:520px;margin:80px auto;text-align:center;padding:30px;background:var(--card);
+  border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.gate .ic{font-size:40px}
+.gate h2{margin:10px 0 6px;font-size:18px}
+.gate p{color:var(--sub);font-size:13px;margin:0}
+.sync{margin-top:12px;font-size:11px;color:var(--muted);text-align:center}
+</style>
+<script src="xy-auth.js"></script>
+</head>
+<body>
+
+<div class="xy-topbar">
+  <span class="brand">🏸 星羿 · 待办中心</span>
+  <a href="index.html" style="font-size:11.5px;color:var(--teal-700);text-decoration:none;font-weight:700">返回工作台</a>
+</div>
+
+<div id="gate" class="gate" style="display:none">
+  <div class="ic">🔒</div>
+  <h2>仅老板可见</h2>
+  <p>这个页面是老板专属待办，教练和教务端不展示。</p>
+</div>
+
+<div class="wrap" id="page">
+  <div class="hero">
+    <h1>今天要做的事</h1>
+    <p>系统自动汇入 + 你手动补的，都在这儿 · 勾掉就少一件</p>
+    <div class="stats">
+      <div class="stat"><div class="n" id="stTodo">–</div><div class="l">今天要做</div></div>
+      <div class="stat warn"><div class="n" id="stOver">–</div><div class="l">逾期</div></div>
+      <div class="stat done"><div class="n" id="stDone">–</div><div class="l">已完成</div></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title"><span class="bar"></span>系统自动汇入<span class="hint">每日更新 · 不用自己录</span></div>
+    <div id="autoList"><div class="empty">正在读取云端数据…</div></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title"><span class="bar"></span>我手动加的<span class="hint">老板自己填</span></div>
+    <div id="manualList"></div>
+    <div class="addbox" style="margin-top:10px">
+      <input type="text" id="mText" placeholder="要做什么？例如：跟黄俊安妈妈确认续费方案" maxlength="120">
+      <div class="row">
+        <select id="mPri">
+          <option value="high">高优先级</option>
+          <option value="mid" selected>中优先级</option>
+          <option value="low">低优先级</option>
+        </select>
+        <input type="date" id="mDue">
+      </div>
+      <button class="btn" id="mAdd">+ 加一条待办</button>
+    </div>
+  </div>
+
+  <div class="status" id="status"></div>
+</div>
+
+<script>
+(function(){
+  var PAGES='https://xytyymq.github.io/xingyi-workbench/';
+  var API='https://api.github.com/repos/xytyymq/xingyi-workbench/contents/';
+  var TODO_PATH='data/todos.json';
+  var SRC={
+    students:PAGES+'data/students.json',
+    leads:PAGES+'data/leads.json',
+    balance:PAGES+'data/lesson-balance.json',
+    report:PAGES+'data/principal-report.json'
+  };
+  var store={manual:[],done_auto:{}};
+  var TODAY=new Date().toISOString().slice(0,10);
+  var AUTO=[];
+  function $(id){return document.getElementById(id);}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function b64e(s){return btoa(unescape(encodeURIComponent(s)));}
+  function b64d(b){return decodeURIComponent(escape(atob(b.replace(/\s/g,''))));}
+  function gt(){return (window.XYGate&&XYGate.ghToken)?XYGate.ghToken():'';}
+  function setStatus(msg,err){var s=$('status');s.textContent=msg||'';s.className='status'+(err?' err':'');}
+
+  function gateCheck(){
+    var role=(window.XYGate&&XYGate.role)?XYGate.role():'boss';
+    if(role!=='boss'){$('gate').style.display='block';$('page').style.display='none';return false;}
+    return true;
+  }
+
+  function fetchJSON(url){
+    return fetch(url+'?t='+Date.now(),{cache:'no-store'}).then(function(r){
+      if(!r.ok)throw new Error('HTTP '+r.status);return r.json();
+    });
+  }
+
+  function loadSources(){
+    var keys=Object.keys(SRC),pairs=keys.map(function(k){
+      return fetchJSON(SRC[k]).then(function(j){return [k,j];}).catch(function(){return [k,null];});
+    });
+    return Promise.all(pairs).then(function(arr){
+      var d={};arr.forEach(function(p){d[p[0]]=p[1];});return d;
+    });
+  }
+
+  function isDoneAuto(id){return !!(store.done_auto&&store.done_auto[TODAY]&&store.done_auto[TODAY].indexOf(id)>=0);}
+  function toggleAuto(id){
+    if(!store.done_auto[TODAY])store.done_auto[TODAY]=[];
+    var i=store.done_auto[TODAY].indexOf(id);
+    if(i>=0)store.done_auto[TODAY].splice(i,1);
+    else store.done_auto[TODAY].push(id);
+    render();saveStore();
+  }
+
+  function buildAuto(d){
+    var out=[],now=Date.now();
+    var students=Array.isArray(d.students)?d.students:[];
+    var low=students.filter(function(s){return !s.isYearCard&&Number(s.remaining)<=10;})
+      .sort(function(a,b){return Number(a.remaining)-Number(b.remaining);});
+    if(low.length){
+      out.push({id:'course',level:low.some(function(s){return Number(s.remaining)<=5;})?'red':'orange',
+        text:'课时不足预警 · '+low.length+' 人剩≤10课',
+        sub:'来源：学员课时表 · '+low.slice(0,3).map(function(s){return esc(s.name)+' '+s.remaining+'课';}).join('、'),
+        href:'warning.html',go:'去处理'});
+    }
+    var leads=Array.isArray(d.leads)?d.leads:[];
+    var CLOSED=['已报名','已流失'];
+    var stale=leads.filter(function(r){
+      var st=r['状态']||'未联系';
+      if(CLOSED.indexOf(st)>=0)return false;
+      var last=r['最后跟进日期']||r['登记日期']||'';
+      if(!last)return false;
+      var t=Date.parse(last+'T00:00:00');
+      return !isNaN(t)&&(now-t)/86400000>2;
+    });
+    if(stale.length){
+      out.push({id:'lead48',level:'orange',text:'线索超48h未跟进 · '+stale.length+' 条',
+        sub:'来源：招生线索 · '+stale.slice(0,2).map(function(r){return esc(r['孩子姓名']||'未命名');}).join('、'),
+        href:'leads.html',go:'去跟进'});
+    }
+    var lowNames={};low.forEach(function(s){lowNames[s.name]=1;});
+    var bal=Array.isArray(d.balance)?d.balance:[];
+    var renew=bal.filter(function(b){
+      return Number(b.remaining)<=10&&!/年/.test(b.card||'')&&!lowNames[b.name];
+    });
+    if(renew.length){
+      out.push({id:'renew',level:'orange',text:'续费预警 · '+renew.length+' 人课时见底',
+        sub:'来源：课时余额表 · '+renew.slice(0,3).map(function(b){return esc(b.name)+' '+b.remaining+'课';}).join('、'),
+        href:'warning.html',go:'去联系'});
+    }
+    var rep=d.report||{};
+    var promo=rep.promo||{},target=Number(promo.target_daily||1);
+    if(Number(promo.today_promo||0)<target){
+      out.push({id:'promo',level:'orange',text:'今日社交媒体推广未发（0/'+target+'）',
+        sub:'来源：校长日报 · 抖音/小红书/视频号/朋友圈任选其一',href:'principal-form.html',go:'去登记'});
+    }
+    var todos=rep.boss_todos||[];
+    if(todos.length){
+      out.push({id:'boss',level:'gray',text:'校长日报备注待办 · '+todos.length+' 条',
+        sub:'来源：校长日报备注 · '+esc(todos[0]),href:'report.html',go:'查看日报'});
+    }
+    return out;
+  }
+
+  function render(){
+    var doneAuto=0,over=0,open=0;
+    var ah='';
+    if(!AUTO.length){ah='<div class="empty">目前没有自动汇入的待办 ✅</div>';}
+    AUTO.forEach(function(it){
+      var done=isDoneAuto(it.id);
+      if(done)doneAuto++;else open++;
+      ah+='<div class="item'+(done?' finished':'')+'">'+
+        '<button class="chk'+(done?' on':'')+'" data-auto="'+it.id+'" aria-label="完成">'+(done?'✓':'')+'</button>'+
+        '<div class="body"><div class="txt">'+esc(it.text)+'</div><div class="sub">'+it.sub+'</div>'+
+        (it.href?'<a class="go" href="'+it.href+'" target="_blank" rel="noopener">'+it.go+' ↗</a>':'')+'</div>'+
+        (done?'<span class="badge gray">已完成</span>':'<span class="badge '+it.level+'">'+(it.level==='red'?'紧急':'待办')+'</span>')+
+        '</div>';
+    });
+    $('autoList').innerHTML=ah;
+
+    var mh='',mDone=0;
+    var list=store.manual.slice().sort(function(a,b){
+      if(a.done!==b.done)return a.done?1:-1;
+      if(a.priority!==b.priority){var o={high:0,mid:1,low:2};return (o[a.priority]||1)-(o[b.priority]||1);}
+      return (a.due||'9999').localeCompare(b.due||'9999');
+    });
+    if(!list.length){mh='<div class="empty">还没有手动待办，下面加一条</div>';}
+    list.forEach(function(m){
+      var od=!m.done&&m.due&&m.due<TODAY;
+      if(m.done)mDone++;else{open++;if(od)over++;}
+      var pn={high:'高',mid:'中',low:'低'};
+      mh+='<div class="item'+(m.done?' finished':'')+(od?' overdue':'')+'">'+
+        '<button class="chk'+(m.done?' on':'')+'" data-manual="'+m.id+'" aria-label="完成">'+(m.done?'✓':'')+'</button>'+
+        '<div class="body"><div class="txt"><span class="pri '+(m.priority||'mid')+'">'+(pn[m.priority||'mid']||'中')+'</span>'+esc(m.text)+'</div>'+
+        '<div class="sub">'+(m.due?('截止 '+m.due+(od?' · 已逾期':'')):'未设截止日')+' · 登记 '+esc(m.created||'')+'</div></div>'+
+        (od?'<span class="badge red">逾期</span>':'')+
+        '<button class="del" data-del="'+m.id+'" aria-label="删除">×</button></div>';
+    });
+    $('manualList').innerHTML=mh;
+    $('stTodo').textContent=open;
+    $('stOver').textContent=over;
+    $('stDone').textContent=doneAuto+mDone;
+  }
+
+  function saveStore(){
+    var body=JSON.stringify(store,null,2);
+    var H={'Accept':'application/vnd.github+json','Content-Type':'application/json'};
+    var token=gt();if(token)H.Authorization='token '+token;
+    fetch(API+TODO_PATH+'?_t='+Date.now(),{headers:H,cache:'no-store'}).then(function(r){
+      if(!r.ok)throw new Error('读取失败 '+r.status);return r.json();
+    }).then(function(j){
+      var payload={message:'待办中心更新 '+new Date().toLocaleString('zh-CN',{hour12:false}),content:b64e(body),branch:'main'};
+      if(j&&j.sha)payload.sha=j.sha;
+      return fetch(API+TODO_PATH,{method:'PUT',headers:H,body:JSON.stringify(payload)});
+    }).then(function(r){
+      if(!r.ok)throw new Error('保存失败 '+r.status);
+      setStatus('已同步到云端 ✅');
+    }).catch(function(e){
+      try{localStorage.setItem('xy_todos_local',body);}catch(_){}
+      setStatus('云端暂不可用，已存本机：'+e.message,true);
+    });
+  }
+
+  function loadStore(){
+    return fetchJSON(PAGES+'data/todos.json').then(function(j){
+      if(j&&Array.isArray(j.manual))store.manual=j.manual;
+      if(j&&j.done_auto&&typeof j.done_auto==='object')store.done_auto=j.done_auto;
+    }).catch(function(){
+      try{var l=localStorage.getItem('xy_todos_local');if(l){var j=JSON.parse(l);
+        if(j&&Array.isArray(j.manual))store.manual=j.manual;
+        if(j&&j.done_auto)store.done_auto=j.done_auto;}}catch(_){}
+    });
+  }
+
+  $('mAdd').addEventListener('click',function(){
+    var text=$('mText').value.trim();
+    if(!text){$('mText').focus();return;}
+    store.manual.push({id:'m_'+Date.now(),text:text,priority:$('mPri').value,due:$('mDue').value||'',
+      done:false,created:TODAY});
+    $('mText').value='';$('mDue').value='';
+    render();saveStore();
+  });
+  $('mText').addEventListener('keydown',function(e){if(e.key==='Enter')$('mAdd').click();});
+
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    if(t.dataset&&t.dataset.auto){toggleAuto(t.dataset.auto);return;}
+    if(t.dataset&&t.dataset.manual){
+      var m=store.manual.filter(function(x){return x.id===t.dataset.manual;})[0];
+      if(m){m.done=!m.done;render();saveStore();}
+      return;
+    }
+    if(t.dataset&&t.dataset.del){
+      var id=t.dataset.del;
+      store.manual=store.manual.filter(function(x){return x.id!==id;});
+      render();saveStore();return;
+    }
+  });
+
+  if(!gateCheck())return;
+  loadStore().then(loadSources).then(function(d){
+    AUTO=buildAuto(d);
+    render();
+    setStatus('数据已更新 · '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}));
+  }).catch(function(e){
+    render();setStatus('数据读取异常：'+e.message,true);
+  });
+})();
+</script>
+</body>
+</html>
