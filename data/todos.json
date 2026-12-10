@@ -1,1 +1,4 @@
-{"manual": [{"id":"m_test","text":"通道自测-将删除","priority":"mid","due":"","done":false,"created":"2026-12-10"}],"done_auto": {}}
+{
+  "manual": [],
+  "done_auto": {}
+}
