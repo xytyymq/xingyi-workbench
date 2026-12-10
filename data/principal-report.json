@@ -29,10 +29,10 @@
       "note": "口径含报名（续费+报名=课程实收）；达成率分母为续费目标 ¥42,800。"
     },
     "revenue": {
-      "month_total": 5017,
-      "today_total": 0,
+      "month_total": 5157,
+      "today_total": 140,
       "refund": 0,
-      "net": 5017,
+      "net": 5157,
       "by_type": [
         {
           "name": "续费",
@@ -44,7 +44,7 @@
         },
         {
           "name": "散客/场地",
-          "amount": 2524
+          "amount": 2664
         },
         {
           "name": "穿线",
@@ -54,7 +54,7 @@
       "derived": {
         "course": 1780,
         "coach_enroll": 1780,
-        "venue": 2524,
+        "venue": 2664,
         "string": 315
       },
       "venue_goal": 24000,
@@ -63,11 +63,11 @@
     },
     "week": {
       "this_week": {
-        "total": 782,
+        "total": 922,
         "by_type": [
           {
             "name": "散客/场地",
-            "amount": 762
+            "amount": 902
           },
           {
             "name": "穿线",
