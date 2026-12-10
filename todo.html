@@ -137,9 +137,7 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
   var API='https://api.github.com/repos/xytyymq/xingyi-workbench/contents/';
   var TODO_PATH='data/todos.json';
   var SRC={
-    students:PAGES+'data/students.json',
     leads:PAGES+'data/leads.json',
-    balance:PAGES+'data/lesson-balance.json',
     report:PAGES+'data/principal-report.json'
   };
   var store={manual:[],done_auto:{}};
@@ -184,15 +182,6 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
 
   function buildAuto(d){
     var out=[],now=Date.now();
-    var students=Array.isArray(d.students)?d.students:[];
-    var low=students.filter(function(s){return !s.isYearCard&&Number(s.remaining)<=10;})
-      .sort(function(a,b){return Number(a.remaining)-Number(b.remaining);});
-    if(low.length){
-      out.push({id:'course',level:low.some(function(s){return Number(s.remaining)<=5;})?'red':'orange',
-        text:'课时不足预警 · '+low.length+' 人剩≤10课',
-        sub:'来源：学员课时表 · '+low.slice(0,3).map(function(s){return esc(s.name)+' '+s.remaining+'课';}).join('、'),
-        href:'warning.html',go:'去处理'});
-    }
     var leads=Array.isArray(d.leads)?d.leads:[];
     var CLOSED=['已报名','已流失'];
     var stale=leads.filter(function(r){
@@ -207,16 +196,6 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
       out.push({id:'lead48',level:'orange',text:'线索超48h未跟进 · '+stale.length+' 条',
         sub:'来源：招生线索 · '+stale.slice(0,2).map(function(r){return esc(r['孩子姓名']||'未命名');}).join('、'),
         href:'leads.html',go:'去跟进'});
-    }
-    var lowNames={};low.forEach(function(s){lowNames[s.name]=1;});
-    var bal=Array.isArray(d.balance)?d.balance:[];
-    var renew=bal.filter(function(b){
-      return Number(b.remaining)<=10&&!/年/.test(b.card||'')&&!lowNames[b.name];
-    });
-    if(renew.length){
-      out.push({id:'renew',level:'orange',text:'续费预警 · '+renew.length+' 人课时见底',
-        sub:'来源：课时余额表 · '+renew.slice(0,3).map(function(b){return esc(b.name)+' '+b.remaining+'课';}).join('、'),
-        href:'warning.html',go:'去联系'});
     }
     var rep=d.report||{};
     var promo=rep.promo||{},target=Number(promo.target_daily||1);
