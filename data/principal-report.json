@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-11 15:00（营收自动刷新）",
-  "data_date": "2026-12-10",
+  "generated_at": "2026-12-12 08:36",
+  "data_date": "2026-12-11",
   "overall": "red",
   "lights": [
     {
       "level": "yellow",
-      "text": "本月新报名 0/10 人，进度落后于时间线（应到 3.2）"
+      "text": "本月新报名 0/10 人，进度落后于时间线（应到 3.5）"
     },
     {
       "level": "yellow",
@@ -34,7 +34,7 @@
     },
     "revenue": {
       "month_total": 5157,
-      "today_total": 140,
+      "today_total": 0,
       "refund": 0,
       "net": 5157,
       "by_type": [
@@ -101,69 +101,6 @@
           }
         ]
       }
-    },
-    "ledger_audit": {
-      "total": 148,
-      "checks": [
-        {
-          "name": "关键字段完整",
-          "ok": true,
-          "msg": "date/name/amount/type 齐全"
-        },
-        {
-          "name": "金额合法",
-          "ok": true,
-          "msg": "全部为正数"
-        },
-        {
-          "name": "类型合法",
-          "ok": true,
-          "msg": "均在 4 类内"
-        },
-        {
-          "name": "月汇总勾稽",
-          "ok": true,
-          "msg": "month_total=5157 = Σby_type=5157"
-        },
-        {
-          "name": "重复检测",
-          "ok": false,
-          "msg": "9 组疑似重复（同日期+同名+同金额）"
-        },
-        {
-          "name": "收款人",
-          "ok": false,
-          "level": "warn",
-          "msg": "4 笔历史缺收款人（不影响营收，影响教练业绩归属）"
-        }
-      ],
-      "level": "red",
-      "missing_collector": [
-        {
-          "date": "2026-10-16",
-          "name": "盛呈栩",
-          "type": "报名",
-          "amount": 3080
-        },
-        {
-          "date": "2026-10-11",
-          "name": "黄文皓",
-          "type": "订金",
-          "amount": 300
-        },
-        {
-          "date": "2026-10-13",
-          "name": "刘伟",
-          "type": "报名",
-          "amount": 980
-        },
-        {
-          "date": "2026-10-21",
-          "name": "10.1—10.21场地费总共",
-          "type": "散客/场地",
-          "amount": 3859
-        }
-      ]
     }
   },
   "coach": [
@@ -186,10 +123,10 @@
   "cross_check": [
     {
       "level": "red",
-      "text": "开课节数打架：日报报 1 节，上课记录实际 2 个班次（5 条学员记录），需核实"
+      "text": "开课节数打架：日报报 1 节，上课记录实际 2 个班次（7 条学员记录），需核实"
     }
   ],
-  "callback": "山译博、周俊轩、梁晟宇",
+  "callback": "桂浩然、卢梓睿、易子文",
   "video": {
     "today": 0.0,
     "this_week": 0.0,
@@ -198,7 +135,7 @@
     "latest_status": ""
   },
   "touch": {
-    "count": 0.0,
+    "count": 3.0,
     "types": "微信/群消息推送",
     "feedback": ""
   },
@@ -228,14 +165,6 @@
     ]
   },
   "week_rows": [
-    {
-      "date": "12-04",
-      "leads": 0,
-      "trials": 0,
-      "arrive": 0,
-      "signups": 0,
-      "classes": 8
-    },
     {
       "date": "12-05",
       "leads": 0.0,
@@ -283,9 +212,17 @@
       "arrive": 0.0,
       "signups": 0.0,
       "classes": 1.0
+    },
+    {
+      "date": "12-11",
+      "leads": 0.0,
+      "trials": 0.0,
+      "arrive": 0.0,
+      "signups": 0.0,
+      "classes": 1.0
     }
   ],
-  "week_summary": "本周合计：新线索 0 · 试课 1 · 报名 0 · 开课 16 节",
+  "week_summary": "本周合计：新线索 0 · 试课 1 · 报名 0 · 开课 9 节",
   "month_weeks": {
     "month": "2026-12",
     "weeks": [
@@ -317,20 +254,20 @@
         "trials": 0.0,
         "arrive": 0.0,
         "signups": 0,
-        "classes": 2.0,
+        "classes": 3.0,
         "promo": 0.0,
         "promo_leads": 0.0,
         "revenue": 922,
         "signup_revenue": 0,
         "arrive_rate": "—",
-        "days_filled": 4,
+        "days_filled": 5,
         "days_span": 7,
         "is_current": true,
         "delta_leads": 0.0,
         "delta_trials": -1.0,
         "delta_arrive": -1.0,
         "delta_signups": 0,
-        "delta_classes": -14.0,
+        "delta_classes": -13.0,
         "delta_promo": 0.0,
         "delta_promo_leads": 0.0,
         "delta_revenue": -3313
@@ -357,7 +294,7 @@
         "delta_trials": 0.0,
         "delta_arrive": 0.0,
         "delta_signups": 0,
-        "delta_classes": -2.0,
+        "delta_classes": -3.0,
         "delta_promo": 0.0,
         "delta_promo_leads": 0.0,
         "delta_revenue": -922
@@ -422,7 +359,7 @@
       "trials": 1.0,
       "arrive": 1.0,
       "signups": 0,
-      "classes": 18.0,
+      "classes": 19.0,
       "promo": 0.0,
       "promo_leads": 0.0,
       "revenue": 5157,
@@ -435,10 +372,10 @@
     "today_filled": true,
     "week_promo": 0.0,
     "week_leads": 0.0,
-    "week_days": 4,
+    "week_days": 5,
     "month_promo": 0.0,
     "month_leads": 0.0,
-    "month_days": 9,
+    "month_days": 10,
     "streak": 0,
     "target_daily": 1,
     "target_weekly": 5,
