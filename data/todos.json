@@ -1,4 +1,13 @@
 {
-  "manual": [],
+  "manual": [
+    {
+      "id": "m_1797264691213",
+      "text": "体测数据",
+      "priority": "high",
+      "due": "2026-12-15",
+      "done": false,
+      "created": "2026-12-14"
+    }
+  ],
   "done_auto": {}
 }
