@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0C1C42">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>星羿散客台 · 馆主管理</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app"><div class="loading"><div class="spin"></div>正在连接云端…</div></div>
+<div class="toast" id="toast"></div>
+<script src="store.js"></script>
+<script>
+var S=window.XYStore;
+var OK=false;
+var OTAB='dash';
+var ckMode='card';
+
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show');},1900);}
+function conf(m){return window.confirm(m);}
+function hd(title,sub){return '<div class="hd"><div class="brand"><i></i>星羿体育 · 馆主管理</div><h1>'+title+'</h1><p>'+sub+'</p></div>';}
+function frame(inner){document.getElementById('app').innerHTML=inner;}
+function persist(cb){S.save().then(function(){cb&&cb();}).catch(function(e){toast('云端写入失败：'+e.message);});}
+
+function render(){
+  if(!OK){lockView();return;}
+  var tabs=[['dash','看板'],['checkin','检录收款'],['members','会员'],['queue','接龙'],['setting','设置']];
+  var nav='<div class="subnav">'+tabs.map(function(t){return '<button class="'+(OTAB===t[0]?'on':'')+'" onclick="otab(\''+t[0]+'\')">'+t[1]+'</button>';}).join('')+'</div>';
+  var body='';
+  if(OTAB==='dash')body=oDash();
+  if(OTAB==='checkin')body=oCheckin();
+  if(OTAB==='members')body=oMembers();
+  if(OTAB==='queue')body=oQueue();
+  if(OTAB==='setting')body=oSetting();
+  var cloud=S.isCloud()?'<span class="cloudflag on"><i></i>云端已同步</span>':'<span class="cloudflag off"><i></i>本机缓存</span>';
+  frame('<div class="wrap" style="padding-top:12px"><div class="row" style="margin-bottom:10px"><div class="mini">数据实时存云端 · 多设备共享</div>'+cloud+'</div>'+nav+body+'</div>');
+}
+function otab(k){OTAB=k;render();}
+
+function lockView(){
+  frame('<div class="wrap">'+hd('馆主端','检录收款 · 数据统计 · 会员管理')+
+    '<div class="lock"><div class="ic"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#C6F94B" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>'+
+    '<div style="font-weight:700;margin-bottom:4px">请输入馆主密码</div>'+
+    '<div class="mini" style="margin-bottom:18px">默认密码 1234，可在设置里修改</div>'+
+    '<div class="field" style="max-width:240px;margin:0 auto 14px"><input id="pin" type="password" inputmode="numeric" placeholder="密码" style="text-align:center;letter-spacing:8px"></div>'+
+    '<button class="btn" style="max-width:240px;margin:0 auto" onclick="ownerLogin()">进入管理</button>'+
+    '<div style="margin-top:20px"><a class="link" href="index.html">← 返回球友端</a></div></div></div>');
+}
+function ownerLogin(){
+  var v=document.getElementById('pin').value.trim();
+  if(v===S.DB.settings.pin){OK=true;render();}else toast('密码不对');
+}
+
+/* ============ 看板 ============ */
+function oDash(){
+  var pend=S.DB.orders.filter(function(x){return x.status==='pending';}).length;
+  var todayIn=S.DB.checkins.filter(function(x){return x.date===S.today();}).length;
+  var rev=S.DB.orders.filter(function(x){return x.status==='confirmed';}).reduce(function(a,b){return a+(+b.amount||0);},0);
+  var pts=S.DB.ledger.filter(function(x){return x.delta>0&&x.type==='visit';}).reduce(function(a,b){return a+b.delta;},0);
+  var mCount=S.DB.members.length;
+  var q=S.DB.queues[S.today()];
+  var qn=q&&q.list?q.list.length:0;
+  var pendingList=S.DB.orders.filter(function(x){return x.status==='pending';}).slice(0,5);
+  return '<div class="grid2">'+
+    '<div class="stat orange"><div class="lbl">待检录/核销</div><div class="big num">'+pend+'</div></div>'+
+    '<div class="stat lime"><div class="lbl">今日打球</div><div class="big num">'+todayIn+' <span style="font-size:14px">人次</span></div></div>'+
+  '</div>'+
+  '<div class="grid2" style="margin-top:12px">'+
+    '<div class="card tight" style="margin:0"><div class="lbl">会员总数</div><div class="big num" style="font-size:24px;margin-top:4px">'+mCount+'</div></div>'+
+    '<div class="card tight" style="margin:0"><div class="lbl">今日接龙</div><div class="big num" style="font-size:24px;margin-top:4px">'+qn+' <span style="font-size:12px">人</span></div></div>'+
+  '</div>'+
+  '<div class="grid2" style="margin-top:12px">'+
+    '<div class="card tight" style="margin:0"><div class="lbl">累计确认收入</div><div class="big num" style="font-size:22px;margin-top:4px">¥'+rev+'</div></div>'+
+    '<div class="card tight" style="margin:0"><div class="lbl">累计发放打球积分</div><div class="big num" style="font-size:22px;margin-top:4px">'+pts+'</div></div>'+
+  '</div>'+
+  (pend?'<div class="card" style="margin-top:12px"><div class="row" style="margin-bottom:6px"><div style="font-weight:700">待处理登记</div><span class="tag pend">'+pend+'笔</span></div>'+
+    pendingList.map(function(o){var mm=S.getM(o.phone);var lab=o.type==='single'?'单次':o.type==='card'?'次卡':'兑换';return '<div class="list-item"><div class="row"><div><div class="t1">'+esc(mm?mm.name:o.phone.slice(-4))+' · '+lab+'</div><div class="t2">'+S.fmt(o.ts)+'</div></div><button class="btn sm" onclick="quickVerify(\''+o.id+'\')">核销</button></div></div>';}).join('')+
+    '<button class="link" style="display:block;text-align:center;margin-top:10px" onclick="otab(\'checkin\')">查看全部 →</button></div>':'')+
+  '<div class="card" style="margin-top:12px"><div class="muted">所有数据存在仓库云端，球友端与你实时共享。收款码、价格、积分规则在「设置」里改。</div></div>';
+}
+
+/* ============ 检录收款 ============ */
+function oCheckin(){
+  var list=S.DB.orders.filter(function(x){return x.status==='pending';});
+  var name=function(p){var m=S.getM(p);return m?m.name:p.slice(-4);};
+  return '<div class="card"><div style="font-weight:700;margin-bottom:8px">待核销登记 <span class="tag pend">'+list.length+'笔</span></div>'+
+    (list.length?list.map(function(o){
+      var lab=o.type==='single'?'单次打球':o.type==='card'?'次卡 买'+S.DB.settings.cardBuy+'送'+S.DB.settings.cardGift:'积分兑换1次';
+      return '<div class="list-item"><div class="row"><div><div class="t1">'+esc(name(o.phone))+' · '+lab+'</div><div class="t2">'+S.fmt(o.ts)+' · '+(o.amount?('¥'+o.amount):'积分兑换')+'</div></div><button class="btn sm" onclick="quickVerify(\''+o.id+'\')">核销</button></div></div>';
+    }).join(''):'<div class="empty">没有待核销的登记</div>')+
+  '</div>'+
+  '<div class="card"><div style="font-weight:700;margin-bottom:10px">直接检录打球</div>'+
+    '<div class="field"><label>手机号（后4位也可搜）</label><input id="ckPhone" inputmode="numeric" placeholder="输入手机号"></div>'+
+    '<div class="seg"><button class="'+(ckMode==='card'?'on':'')+'" id="segCard" onclick="setCkMode(\'card\')">扣次卡</button><button class="'+(ckMode==='single'?'on':'')+'" id="segSingle" onclick="setCkMode(\'single\')">单次已付</button></div>'+
+    '<button class="btn" onclick="doCheckin()">确认打球 · +'+S.DB.settings.ptVisit+'积分</button>'+
+    '<div class="mini" style="margin-top:10px">扣次卡：余额-1并+'+S.DB.settings.ptVisit+'分；单次已付：仅记打球+'+S.DB.settings.ptVisit+'分</div>'+
+  '</div>'+
+  '<div class="card"><div style="font-weight:700;margin-bottom:6px">今日打球记录</div>'+
+    (function(){var l=S.DB.checkins.filter(function(x){return x.date===S.today();});return l.length?l.map(function(x){return '<div class="list-item"><div class="row"><div><div class="t1">'+esc((S.getM(x.phone)||{}).name||x.phone.slice(-4))+'</div><div class="t2">'+S.fmt(x.ts)+'</div></div><span class="tag '+(x.mode==='card'?'lime':'g')+'">'+(x.mode==='card'?'扣次卡':x.mode==='redeem'?'兑换':'单次')+'</span></div></div>';}).join(''):'<div class="empty">今天还没人打球</div>';})()+
+  '</div>';
+}
+function setCkMode(m){ckMode=m;var a=document.getElementById('segCard'),b=document.getElementById('segSingle');a.classList.toggle('on',m==='card');b.classList.toggle('on',m==='single');}
+function quickVerify(id){
+  if(!S.confirmOrder(id)){toast('会员不存在');return;}
+  persist(function(){toast('已核销');render();});
+}
+function doCheckin(){
+  var p=document.getElementById('ckPhone').value.trim();
+  if(p.length===4){var hit=S.DB.members.find(function(m){return m.phone.slice(-4)===p;});if(hit)p=hit.phone;}
+  var err=S.checkin(p,ckMode);
+  if(err){toast(err);return;}
+  persist(function(){toast('已记录：'+S.getM(p).name);render();});
+}
+
+/* ============ 会员 ============ */
+function oMembers(){
+  return '<div class="card"><div class="row" style="margin-bottom:10px"><div style="font-weight:700">会员列表 '+S.DB.members.length+'人</div><button class="btn sm ghost" onclick="exportData()">导出备份</button></div>'+
+    (S.DB.members.length?S.DB.members.map(function(m){return '<div class="pill"><div class="av">'+esc(m.name.slice(0,1))+'</div>'+
+      '<div class="info"><div class="n">'+esc(m.name)+' · '+m.phone.slice(-4)+'</div><div class="s">积分'+m.points+' · 次卡'+m.sessions+' · 打球'+m.visits+'次</div></div>'+
+      '<button class="btn sm ghost" onclick="editMember(\''+m.phone+'\')">调整</button></div>';}).join(''):'<div class="empty">还没有会员</div>')+
+  '</div>'+
+  '<div class="card"><div style="font-weight:700;margin-bottom:8px">新增会员</div>'+
+    '<div class="field"><label>称呼</label><input id="nmName" placeholder="姓名"></div>'+
+    '<div class="field"><label>手机号</label><input id="nmPhone" inputmode="numeric" maxlength="11"></div>'+
+    '<button class="btn ghost" onclick="addMember()">建档</button></div>';
+}
+function editMember(p){
+  var m=S.getM(p);
+  frame('<div class="wrap">'+hd(m.name,'积分与次卡调整')+
+    '<div class="card" style="margin-top:14px">'+
+      '<div class="field"><label>积分（当前'+m.points+'）</label><input id="edPt" type="number" value="'+m.points+'"></div>'+
+      '<div class="field"><label>次卡次数（当前'+m.sessions+'）</label><input id="edSs" type="number" value="'+m.sessions+'"></div>'+
+      '<button class="btn" onclick="saveMember(\''+p+'\')">保存</button>'+
+      '<button class="link" style="display:block;text-align:center;margin-top:12px" onclick="render()">← 返回</button>'+
+    '</div></div>');
+}
+function saveMember(p){
+  var m=S.getM(p);
+  var pt=parseInt(document.getElementById('edPt').value)||0;
+  var ss=parseInt(document.getElementById('edSs').value)||0;
+  if(pt!==m.points){S.ledger(p,'adjust',pt-m.points,'馆主调整积分');m.points=pt;}
+  if(ss!==m.sessions){S.ledger(p,'adjust',0,'馆主调整次卡至'+ss);m.sessions=ss;}
+  persist(function(){toast('已保存');OTAB='members';render();});
+}
+function addMember(){
+  var n=document.getElementById('nmName').value.trim();
+  var p=document.getElementById('nmPhone').value.trim();
+  if(!/^1\d{10}$/.test(p)){toast('手机号不正确');return;}
+  S.upM(p,n);persist(function(){toast('已建档');render();});
+}
+
+/* ============ 接龙 ============ */
+function oQueue(){
+  var q=S.DB.queues[S.today()]||{mode:'',list:[]};
+  return '<div class="card"><div style="font-weight:700;margin-bottom:10px">今日开场 · '+S.today()+'</div>'+
+    '<div class="seg"><button class="'+(q.mode==='全场(19-23)'?'on':'')+'" onclick="setMode(\'全场(19-23)\')">全场 19–23点</button>'+
+    '<button class="'+(q.mode==='短场(19-21)'?'on':'')+'" onclick="setMode(\'短场(19-21)\')">短场 19–21点</button></div>'+
+    (q.mode?'<button class="btn warn sm" onclick="closeQueue()">关闭今日接龙</button>':'<div class="hint">选一个场次开放接龙，球友端即可报名</div>')+
+  '</div>'+
+  '<div class="card"><div class="row" style="margin-bottom:8px"><div style="font-weight:700">报名名单</div><span class="tag lime">'+q.list.length+'人</span></div>'+
+    (q.list.length?q.list.map(function(x,i){return '<div class="list-item"><div class="row"><div><div class="t1">'+(i+1)+'. '+esc(x.name)+'</div><div class="t2">'+x.phone+'</div></div><span class="tag g">'+(x.mode==='short'?'短场':'全场')+'</span></div></div>';}).join(''):'<div class="empty">暂无人报名</div>')+
+  '</div>';
+}
+function setMode(mode){
+  var k=S.today();if(!S.DB.queues[k])S.DB.queues[k]={mode:'',list:[]};
+  S.DB.queues[k].mode=mode;
+  S.DB.queues[k].list.forEach(function(x){x.mode=mode==='短场(19-21)'?'short':'full';});
+  persist(function(){toast('已开场：'+mode);render();});
+}
+function closeQueue(){if(!conf('关闭今日接龙？'))return;delete S.DB.queues[S.today()];persist(function(){render();});}
+
+/* ============ 设置 ============ */
+function oSetting(){
+  var st=S.DB.settings;
+  return '<div class="card"><div style="font-weight:700;margin-bottom:10px">收款码图片</div>'+
+    '<div class="qrbox" style="height:170px">'+(st.qr?'<img src="'+st.qr+'">':'未上传')+'</div>'+
+    '<input type="file" id="qrFile" accept="image/*" style="display:none" onchange="uploadQR(this)">'+
+    '<button class="btn blue" onclick="document.getElementById(\'qrFile\').click()">上传收款码</button>'+
+    (st.qr?'<button class="link" style="display:block;text-align:center;margin-top:10px" onclick="clearQR()">移除收款码</button>':'')+
+  '</div>'+
+  '<div class="card"><div style="font-weight:700;margin-bottom:10px">规则设置</div>'+
+    '<div class="grid2">'+
+      '<div class="field"><label>单次价格(元)</label><input id="setSingle" type="number" value="'+st.single+'"></div>'+
+      '<div class="field"><label>次卡价格(元)</label><input id="setCardP" type="number" value="'+st.cardPrice+'"></div>'+
+      '<div class="field"><label>买几次</label><input id="setBuy" type="number" value="'+st.cardBuy+'"></div>'+
+      '<div class="field"><label>送几次</label><input id="setGift" type="number" value="'+st.cardGift+'"></div>'+
+      '<div class="field"><label>打球积分</label><input id="setPtV" type="number" value="'+st.ptVisit+'"></div>'+
+      '<div class="field"><label>邀请积分</label><input id="setPtI" type="number" value="'+st.ptInvite+'"></div>'+
+    '</div>'+
+    '<div class="field"><label>多少积分换1次</label><input id="setPtR" type="number" value="'+st.ptRedeem+'"></div>'+
+    '<div class="field"><label>馆主密码</label><input id="setPin" type="text" value="'+st.pin+'"></div>'+
+    '<button class="btn" onclick="saveSetting()">保存设置</button>'+
+  '</div>'+
+  '<div class="card"><div style="font-weight:700;margin-bottom:8px">数据备份</div>'+
+    '<div class="mini" style="margin-bottom:10px">数据已存仓库云端。仍建议定期导出备份，防止误操作。</div>'+
+    '<div class="actbar"><button class="btn blue" onclick="exportData()">导出备份</button><button class="btn ghost" onclick="document.getElementById(\'impFile\').click()">导入备份</button></div>'+
+    '<input type="file" id="impFile" accept="application/json" style="display:none" onchange="importData(this)">'+
+  '</div>'+
+  '<div class="card"><div style="font-weight:700;margin-bottom:6px">球友端入口</div>'+
+    '<div class="mini" style="margin-bottom:8px">把下面链接/二维码发给球友，他们扫码即可查积分。</div>'+
+    '<a class="link" href="index.html">index.html（球友端）→</a></div>';
+}
+function saveSetting(){
+  var g=function(id){return document.getElementById(id).value.trim();};
+  var st=S.DB.settings;
+  st.single=+g('setSingle')||15;st.cardPrice=+g('setCardP')||150;
+  st.cardBuy=+g('setBuy')||10;st.cardGift=+g('setGift')||2;
+  st.ptVisit=+g('setPtV')||10;st.ptInvite=+g('setPtI')||20;st.ptRedeem=+g('setPtR')||100;
+  if(g('setPin'))st.pin=g('setPin');
+  persist(function(){toast('设置已保存');render();});
+}
+function uploadQR(input){
+  var f=input.files[0];if(!f)return;
+  var rd=new FileReader();
+  rd.onload=function(e){var img=new Image();img.onload=function(){
+    var max=720,sc=Math.min(1,max/Math.max(img.width,img.height));
+    var c=document.createElement('canvas');c.width=img.width*sc;c.height=img.height*sc;
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    S.DB.settings.qr=c.toDataURL('image/jpeg',.82);
+    persist(function(){toast('收款码已更新');render();});
+  };img.src=e.target.result;};
+  rd.readAsDataURL(f);
+}
+function clearQR(){if(conf('移除收款码？')){S.DB.settings.qr='';persist(function(){render();});}}
+function exportData(){
+  var blob=new Blob([JSON.stringify(S.DB,null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='星羿散客台备份_'+S.today()+'.json';a.click();toast('备份已导出');
+}
+function importData(input){
+  var f=input.files[0];if(!f)return;
+  var rd=new FileReader();
+  rd.onload=function(e){try{var d=JSON.parse(e.target.result);if(!d.members||!d.settings)throw 0;
+    if(!conf('导入将覆盖云端全部数据，确定？'))return;
+    var fresh=Object.assign(S.clone({members:[],orders:[],ledger:[],checkins:[],queues:{},settings:{}}),d);
+    localStorage.setItem('xy_guests_import',JSON.stringify(fresh));
+    S.DB.members=fresh.members;S.DB.orders=fresh.orders;S.DB.ledger=fresh.ledger;S.DB.checkins=fresh.checkins;S.DB.queues=fresh.queues;S.DB.settings=fresh.settings;
+    persist(function(){toast('导入成功并已同步云端');render();});
+  }catch(err){toast('文件格式不对');}};
+  rd.readAsText(f);
+}
+
+S.load().then(function(){render();});
+</script>
+</body>
+</html>
