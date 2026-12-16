@@ -134,6 +134,11 @@
     if(o.status!=='pending')return false; /* 防重复核销 */
     var m=getM(o.phone);if(!m)return false;
     o.status='confirmed';o.confirmedAt=Date.now();
+    /* 红包抵扣订单：核销时从钱包扣款（下单时只做占用校验，核销才真正扣，防重复核销重复扣） */
+    if(o.payMode==='wallet'&&+o.amount>0){
+      m.wallet=(m.wallet||0)-(+o.amount); /* 允许负数记账，馆主可见欠款 */
+      ledger(o.phone,'wallet_use',-(+o.amount),'红包抵扣场地费 '+o.amount+'元');
+    }
     if(o.type==='single'){
       m.visits++;m.points+=DB.settings.ptVisit;ledger(o.phone,'visit',DB.settings.ptVisit,'打球1次');
       DB.checkins.unshift({id:uid(),phone:o.phone,date:today(),mode:'single',ts:Date.now()});giveInvite(m);
@@ -166,8 +171,25 @@
     return '';
   }
 
+  /* ---------- 红包抵扣逻辑 ---------- */
+  /* 可用余额 = 钱包余额 - 待核销红包订单占用（防同一笔钱被多单重复抵扣） */
+  function availableWallet(phone){
+    var m=getM(phone);if(!m)return 0;
+    var locked=0;
+    DB.orders.forEach(function(o){
+      if(o.phone===phone&&o.payMode==='wallet'&&o.status==='pending')locked+=(+o.amount||0);
+    });
+    return (m.wallet||0)-locked;
+  }
+  /* 整单门槛：单次需余额≥单价格，次卡需余额≥卡价；不支持部分抵扣 */
+  function canWalletOrder(phone,type){
+    var need=type==='single'?DB.settings.single:type==='card'?DB.settings.cardPrice:0;
+    if(!need)return false;
+    return availableWallet(phone)>=need;
+  }
+
   /* ---------- 抽奖逻辑 ---------- */
-  /* 下单即发抽奖次数：single +N，card +M；兑换不发 */
+  /* 下单即发抽奖次数：single +N，card +M；兑换不发。支付方式不影响抽奖次数（老板定：抵扣照常送） */
   function grantLottery(type){
     var cfg=DB.settings.lottery;
     var n=type==='single'?(cfg.chancesSingle||0):type==='card'?(cfg.chancesCard||0):0;
@@ -232,6 +254,7 @@
     get DB(){return DB;},
     load:load,save:save,clone:clone,uid:uid,today:today,fmt:fmt,normalize:normalize,
     getM:getM,upM:upM,ledger:ledger,giveInvite:giveInvite,confirmOrder:confirmOrder,checkin:checkin,
+    availableWallet:availableWallet,canWalletOrder:canWalletOrder,
     grantLottery:grantLottery,draw:draw,redeemWin:redeemWin,myWins:myWins,pendingWins:pendingWins,
     isCloud:function(){return !!SHA;}
   };
