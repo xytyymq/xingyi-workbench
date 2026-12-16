@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0C1C42">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>星羿散客台 · 球友端</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app"><div class="loading"><div class="spin"></div>正在连接云端…</div></div>
+<div class="toast" id="toast"></div>
+<script src="store.js"></script>
+<script>
+var S=window.XYStore;
+var CUR=localStorage.getItem('xy_guests_cur')||'';
+var TAB='card';
+var selType='single';
+var IC={
+ card:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>',
+ pay:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16v11H4z"/><path d="M4 11h16"/><circle cx="16" cy="15" r="1"/></svg>',
+ queue:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>',
+ invite:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13h18"/><path d="M12 9c-4 0-5-5-2-5 1.5 0 2 2 2 5zm0 0c4 0 5-5 2-5-1.5 0-2 2-2 5z"/></svg>'
+};
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show');},1900);}
+function conf(m){return window.confirm(m);}
+
+function hd(title,sub){return '<div class="hd"><div class="brand"><i></i>星羿体育 · 散客台</div><h1>'+title+'</h1><p>'+sub+'</p></div>';}
+function frame(inner,hideTabs){
+  var tabs='';
+  if(!hideTabs){
+    tabs='<div class="tabs">'+
+      tabBtn('card','我的卡',IC.card)+tabBtn('pay','去打球',IC.pay)+tabBtn('queue','接龙',IC.queue)+tabBtn('invite','邀请',IC.invite)+
+    '</div>';
+  }
+  document.getElementById('app').innerHTML=inner+tabs;
+}
+function tabBtn(k,label,ic){return '<button class="'+(TAB===k?'on':'')+'" onclick="gtab(\''+k+'\')">'+ic+'<span>'+label+'</span></button>';}
+function gtab(k){TAB=k;render();}
+
+/* 身份 */
+function needIdentity(){
+  frame('<div class="wrap">'+hd('欢迎来星羿','填一次手机号，以后自动认你，随时查积分')+
+    '<div class="card" style="margin-top:14px">'+
+      '<div class="field"><label>你的称呼</label><input id="inName" placeholder="怎么称呼你"></div>'+
+      '<div class="field"><label>手机号（用于识别身份/查积分）</label><input id="inPhone" type="tel" inputmode="numeric" maxlength="11" placeholder="11位手机号"></div>'+
+      '<div class="field"><label>谁邀请你来的？（选填）</label><input id="inRef" type="tel" inputmode="numeric" maxlength="11" placeholder="推荐人手机号"></div>'+
+      '<button class="btn" onclick="doRegister()">确定，开始打球</button>'+
+      '<p class="mini" style="text-align:center;margin-top:10px">手机号是你查积分的唯一凭证，请记牢</p>'+
+    '</div></div>',true);
+}
+function doRegister(){
+  var p=document.getElementById('inPhone').value.trim();
+  var n=document.getElementById('inName').value.trim();
+  var ref=document.getElementById('inRef').value.trim();
+  if(!/^1\d{10}$/.test(p)){toast('请输入正确的11位手机号');return;}
+  CUR=p;localStorage.setItem('xy_guests_cur',p);
+  S.upM(p,n||'球友',ref);
+  persist(function(){toast('已建档，欢迎！');render();});
+}
+function switchUser(){if(conf('切换球友身份？记录不会丢失。')){CUR='';localStorage.removeItem('xy_guests_cur');render();}}
+
+/* 写操作统一入口：改完内存→写云端→回调 */
+function persist(cb){
+  S.save().then(function(){cb&&cb();}).catch(function(e){toast('云端写入失败：'+e.message);});
+}
+
+function render(){
+  var m=CUR&&S.getM(CUR);
+  if(!m){needIdentity();return;}
+  var body='';
+  if(TAB==='card')body=gCard(m);
+  if(TAB==='pay')body=gPay(m);
+  if(TAB==='queue')body=gQueue(m);
+  if(TAB==='invite')body=gInvite(m);
+  var top='<div class="wrap" style="padding-top:12px">'+
+    '<div class="row" style="margin-bottom:12px">'+
+      '<div><div class="lbl">当前球友</div><div style="font-weight:700;font-size:16px">'+esc(m.name)+' · '+m.phone.slice(-4)+'</div></div>'+
+      '<button class="link" onclick="switchUser()">切换</button>'+
+    '</div>';
+  frame(top+body+'</div>');
+}
+
+function gCard(m){
+  var hist=S.DB.ledger.filter(function(x){return x.phone===CUR;}).slice(0,12);
+  var cloud=S.isCloud()?'<span class="cloudflag on"><i></i>云端已同步</span>':'<span class="cloudflag off"><i></i>本机缓存</span>';
+  return '<div class="grid2">'+
+    '<div class="stat lime"><div class="lbl">我的积分</div><div class="big num">'+m.points+'</div><div class="mini" style="color:#5A7320;margin-top:4px">满'+S.DB.settings.ptRedeem+'分换1次</div></div>'+
+    '<div class="stat"><div class="lbl">次卡剩余</div><div class="big num">'+m.sessions+'</div><div class="mini" style="color:#9FB0D4;margin-top:4px">每次打球扣1次</div></div>'+
+  '</div>'+
+  '<div class="card" style="margin-top:14px">'+
+    '<div class="row"><div><div style="font-weight:700">积分兑换</div><div class="muted">'+m.points+'分可换 '+Math.floor(m.points/S.DB.settings.ptRedeem)+' 次打球</div></div>'+
+    '<button class="btn sm blue" '+(m.points<S.DB.settings.ptRedeem?'disabled':'')+' onclick="redeem()">换1次</button></div>'+
+    '<div class="mini" style="margin-top:8px">兑换后由馆主在检录时确认到账</div>'+
+  '</div>'+
+  '<div class="card"><div class="row" style="margin-bottom:6px"><div style="font-weight:700">积分明细</div><div class="muted">累计打球 '+m.visits+' 次</div></div>'+
+    (hist.length?hist.map(function(h){return '<div class="list-item"><div class="row"><div><div class="t1">'+esc(h.note)+'</div><div class="t2">'+S.fmt(h.ts)+'</div></div><div style="font-weight:700;color:'+(h.delta>=0?'var(--ok)':'var(--warn)')+'">'+(h.delta>=0?'+':'')+h.delta+'</div></div></div>';}).join(''):'<div class="empty">还没有积分记录，去打一场吧</div>')+
+  '</div>'+
+  '<div style="text-align:center;margin:4px 0 10px">'+cloud+'</div>';
+}
+
+function gPay(m){
+  var st=S.DB.settings;
+  var types=[{k:'single',t:'单次打球',p:st.single,d:'当场打1次 · 记'+st.ptVisit+'积分'},{k:'card',t:'次卡 买'+st.cardBuy+'送'+st.cardGift,p:st.cardPrice,d:(st.cardBuy+st.cardGift)+'次卡 · 长期有效'}];
+  return '<div class="hint">第①步 扫馆主收款码付款　第②步 点"我已付款"登记　第③步 馆主核销后积分/次数到账</div>'+
+  '<div class="card"><div class="row" style="margin-bottom:8px"><div style="font-weight:700">馆主收款码</div><span class="tag g">微信/支付宝</span></div>'+
+    '<div class="qrbox">'+(st.qr?'<img src="'+st.qr+'">':'馆主尚未上传收款码<br><span class="mini">请让馆主在管理端设置</span>')+'</div></div>'+
+  '<div class="card"><div style="font-weight:700;margin-bottom:12px">选择付费项目</div>'+
+    types.map(function(t){return '<div class="pill" style="'+(selType===t.k?'border:1.5px solid var(--lime);background:#FBFFF0':'')+'" onclick="selType=\''+t.k+'\';render()">'+
+      '<div style="flex:1"><div class="n">'+t.t+'</div><div class="s">'+t.d+'</div></div>'+
+      '<div style="font-weight:800;color:var(--navy);font-size:17px">¥'+t.p+'</div></div>';}).join('')+
+    '<button class="btn" style="margin-top:14px" onclick="submitOrder()">我已付款，提交登记</button>'+
+  '</div>'+
+  '<div class="card tight"><div class="muted">我的待核销登记</div>'+
+    (function(){var o=S.DB.orders.filter(function(x){return x.phone===CUR&&x.status==='pending';});return o.length?o.map(function(x){return '<div class="list-item"><div class="row"><div><div class="t1">'+(x.type==='single'?'单次打球':x.type==='card'?'次卡':'积分兑换')+'</div><div class="t2">'+S.fmt(x.ts)+'</div></div><span class="tag pend">待核销</span></div></div>';}).join(''):'<div class="mini" style="padding:10px 0">暂无</div>';})()+
+  '</div>';
+}
+function submitOrder(){
+  var type=selType;
+  var amount=type==='single'?S.DB.settings.single:S.DB.settings.cardPrice;
+  S.DB.orders.unshift({id:S.uid(),phone:CUR,type:type,amount:amount,status:'pending',ts:Date.now()});
+  persist(function(){toast('已登记，等馆主核销');TAB='pay';render();});
+}
+function redeem(){
+  var m=S.getM(CUR);var need=S.DB.settings.ptRedeem;
+  if(m.points<need){toast('积分不够');return;}
+  if(!conf('用'+need+'积分兑换1次打球？馆主检录时到账。'))return;
+  m.points-=need;m.redeemed=(m.redeemed||0)+1;
+  S.ledger(CUR,'redeem',-need,'积分兑换1次');
+  S.DB.orders.unshift({id:S.uid(),phone:CUR,type:'redeem',amount:0,status:'pending',ts:Date.now()});
+  persist(function(){toast('兑换已提交，等馆主确认');render();});
+}
+
+function gQueue(m){
+  var q=S.DB.queues[S.today()]||{mode:'',list:[]};
+  var joined=q.list.some(function(x){return x.phone===CUR;});
+  return '<div class="hint">每天固定接龙。人少会改短场（19–21点），报名后留意馆主通知。</div>'+
+  '<div class="card"><div class="row" style="margin-bottom:10px"><div><div style="font-weight:700">今日接龙 · '+S.today()+'</div><div class="muted">'+(q.mode||'馆主尚未开场')+'</div></div>'+
+    (q.mode?'<span class="tag lime">'+q.list.length+'人已报</span>':'')+'</div>'+
+    (q.mode?'<button class="btn '+(joined?'ghost':'')+'" '+(joined?'disabled':'')+' onclick="joinQueue()">'+(joined?'✓ 已报名，等开场':'我要报名')+'</button>':'<div class="empty">等馆主开场后即可报名</div>')+
+    '<div class="divider"></div><div class="lbl" style="margin-bottom:8px">已报名球友</div>'+
+    (q.list.length?q.list.map(function(x,i){return '<div class="list-item"><div class="row"><div><div class="t1">'+(i+1)+'. '+esc(x.name)+' <span class="mini">'+x.phone.slice(-4)+'</span></div></div><span class="tag g">'+(x.mode==='short'?'短场':'全场')+'</span></div></div>';}).join(''):'<div class="mini">还没有人报名</div>')+
+  '</div>'+
+  '<div class="card tight"><div class="muted">未来规划</div><div style="margin-top:6px;font-weight:600">周末亲子活动 · 独立项目，即将上线</div><div class="mini">体测 + 亲子局，报名入口届时会在这里开放</div></div>';
+}
+function joinQueue(){
+  var k=S.today();if(!S.DB.queues[k])S.DB.queues[k]={mode:'',list:[]};
+  if(S.DB.queues[k].list.some(function(x){return x.phone===CUR;})){toast('你已报名');return;}
+  var m=S.getM(CUR);
+  S.DB.queues[k].list.push({phone:CUR,name:m.name,mode:S.DB.queues[k].mode==='短场(19-21)'?'short':'full'});
+  persist(function(){toast('报名成功');render();});
+}
+
+function gInvite(m){
+  var invited=S.DB.members.filter(function(x){return x.referredBy===CUR;});
+  var earned=S.DB.ledger.filter(function(x){return x.phone===CUR&&x.note.indexOf('邀请')>=0;}).reduce(function(a,b){return a+b.delta;},0);
+  return '<div class="card" style="background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff">'+
+    '<div class="lbl" style="color:#9FB0D4">带新人，双方都有分</div>'+
+    '<div style="font-size:34px;font-weight:800;color:var(--lime);margin:8px 0">+'+S.DB.settings.ptInvite+' <span style="font-size:15px;color:#fff">积分/人</span></div>'+
+    '<div style="font-size:12.5px;color:#B7C2DE">朋友首次付费被核销后，你和朋友各得'+S.DB.settings.ptInvite+'积分</div></div>'+
+  '<div class="card"><div class="lbl">我的邀请手机号（报给朋友）</div>'+
+    '<div style="font-size:24px;font-weight:800;letter-spacing:2px;margin:8px 0">'+m.phone+'</div>'+
+    '<div class="muted">朋友注册时在"谁邀请你"里填这个号</div></div>'+
+  '<div class="card"><div class="row" style="margin-bottom:8px"><div style="font-weight:700">我已邀请</div><span class="tag lime">累计+'+earned+'分</span></div>'+
+    (invited.length?invited.map(function(x){return '<div class="list-item"><div class="row"><div><div class="t1">'+esc(x.name)+'</div><div class="t2">'+x.phone.slice(-4)+' · '+x.joinDate+'</div></div><span class="tag g">'+(x.visits>0?'已来打球':'待首单')+'</span></div></div>';}).join(''):'<div class="empty">还没邀请到人</div>')+
+  '</div>';
+}
+
+S.load().then(function(){render();});
+</script>
+</body>
+</html>
