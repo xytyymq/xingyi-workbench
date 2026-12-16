@@ -1,0 +1,18 @@
+{
+  "members": [],
+  "orders": [],
+  "ledger": [],
+  "checkins": [],
+  "queues": {},
+  "settings": {
+    "pin": "1234",
+    "qr": "",
+    "single": 15,
+    "cardPrice": 150,
+    "cardBuy": 10,
+    "cardGift": 2,
+    "ptVisit": 10,
+    "ptInvite": 20,
+    "ptRedeem": 100
+  }
+}
