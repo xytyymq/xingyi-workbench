@@ -23,16 +23,18 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'
 function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show');},1900);}
 function conf(m){return window.confirm(m);}
 function hd(title,sub){return '<div class="hd"><div class="brand"><i></i>星羿体育 · 馆主管理</div><h1>'+title+'</h1><p>'+sub+'</p></div>';}
+function drawCount(){return (S.DB.members||[]).reduce(function(a,m){return a+(m.lottery||0);},0);}
 function frame(inner){document.getElementById('app').innerHTML=inner;}
 function persist(cb){S.save().then(function(){cb&&cb();}).catch(function(e){toast('云端写入失败：'+e.message);});}
 
 function render(){
   if(!OK){lockView();return;}
-  var tabs=[['dash','看板'],['checkin','检录收款'],['members','会员'],['queue','接龙'],['setting','设置']];
+  var tabs=[['dash','看板'],['checkin','检录收款'],['prize','兑奖'],['members','会员'],['queue','接龙'],['setting','设置']];
   var nav='<div class="subnav">'+tabs.map(function(t){return '<button class="'+(OTAB===t[0]?'on':'')+'" onclick="otab(\''+t[0]+'\')">'+t[1]+'</button>';}).join('')+'</div>';
   var body='';
   if(OTAB==='dash')body=oDash();
   if(OTAB==='checkin')body=oCheckin();
+  if(OTAB==='prize')body=oPrize();
   if(OTAB==='members')body=oMembers();
   if(OTAB==='queue')body=oQueue();
   if(OTAB==='setting')body=oSetting();
@@ -64,6 +66,7 @@ function oDash(){
   var mCount=S.DB.members.length;
   var q=S.DB.queues[S.today()];
   var qn=q&&q.list?q.list.length:0;
+  var toRedeem=S.pendingWins().length;
   var pendingList=S.DB.orders.filter(function(x){return x.status==='pending';}).slice(0,5);
   return '<div class="grid2">'+
     '<div class="stat orange"><div class="lbl">待检录/核销</div><div class="big num">'+pend+'</div></div>'+
@@ -76,6 +79,10 @@ function oDash(){
   '<div class="grid2" style="margin-top:12px">'+
     '<div class="card tight" style="margin:0"><div class="lbl">累计确认收入</div><div class="big num" style="font-size:22px;margin-top:4px">¥'+rev+'</div></div>'+
     '<div class="card tight" style="margin:0"><div class="lbl">累计发放打球积分</div><div class="big num" style="font-size:22px;margin-top:4px">'+pts+'</div></div>'+
+  '</div>'+
+  '<div class="grid2" style="margin-top:12px">'+
+    '<div class="stat orange" onclick="otab(\'prize\')" style="cursor:pointer"><div class="lbl">待兑奖</div><div class="big num" style="font-size:22px">'+toRedeem+'</div><div class="mini" style="color:#FFE0D2;margin-top:4px">点进去兑奖 ›</div></div>'+
+    '<div class="card tight" style="margin:0"><div class="lbl">球友待用抽奖机会</div><div class="big num" style="font-size:22px;margin-top:4px">'+drawCount()+'</div></div>'+
   '</div>'+
   (pend?'<div class="card" style="margin-top:12px"><div class="row" style="margin-bottom:6px"><div style="font-weight:700">待处理登记</div><span class="tag pend">'+pend+'笔</span></div>'+
     pendingList.map(function(o){var mm=S.getM(o.phone);var lab=o.type==='single'?'单次':o.type==='card'?'次卡':'兑换';return '<div class="list-item"><div class="row"><div><div class="t1">'+esc(mm?mm.name:o.phone.slice(-4))+' · '+lab+'</div><div class="t2">'+S.fmt(o.ts)+'</div></div><button class="btn sm" onclick="quickVerify(\''+o.id+'\')">核销</button></div></div>';}).join('')+
@@ -114,6 +121,31 @@ function doCheckin(){
   var err=S.checkin(p,ckMode);
   if(err){toast(err);return;}
   persist(function(){toast('已记录：'+S.getM(p).name);render();});
+}
+
+/* ============ 兑奖 ============ */
+function oPrize(){
+  var ready=S.pendingWins();
+  var pend=S.DB.wins.filter(function(w){return w.status==='pending';});
+  var done=S.DB.wins.filter(function(w){return w.status==='redeemed';});
+  var row=function(w,showBtn){
+    var mm=S.getM(w.phone);
+    return '<div class="list-item"><div class="row"><div><div class="t1">'+esc(w.prizeName)+'</div>'+
+      '<div class="t2">'+esc(mm?mm.name:w.phone.slice(-4))+' · '+S.fmt(w.ts)+(w.sponsor&&w.sponsor!=='待填'?' · 赞助:'+esc(w.sponsor):'')+'</div></div>'+
+      (showBtn?'<button class="btn sm" onclick="doRedeem(\''+w.id+'\')">已发奖</button>':'<span class="tag g">已兑</span>')+'</div></div>';
+  };
+  return '<div class="hint">球友付款登记后即开奖。中奖需你核销对应付款订单后才生效；这里确认已把奖品发出去。</div>'+
+  '<div class="card"><div class="row" style="margin-bottom:6px"><div style="font-weight:700">待发奖（付款已核销）</div><span class="tag lime">'+ready.length+'人</span></div>'+
+    (ready.length?ready.map(function(w){return row(w,true);}).join(''):'<div class="empty">暂无待发奖</div>')+'</div>'+
+  '<div class="card"><div class="row" style="margin-bottom:6px"><div style="font-weight:700">中奖待核销付款</div><span class="tag pend">'+pend.length+'人</span></div>'+
+    '<div class="mini">这些人付款订单还没核销，中奖暂不生效。先在「检录收款」核销其订单。</div>'+
+    (pend.length?pend.map(function(w){return row(w,false);}).join(''):'<div class="empty" style="padding:14px">无</div>')+'</div>'+
+  '<div class="card"><div style="font-weight:700;margin-bottom:6px">已兑奖记录（最近）</div>'+
+    (done.length?done.slice(0,20).map(function(w){return row(w,false);}).join(''):'<div class="empty">暂无</div>')+'</div>';
+}
+function doRedeem(id){
+  if(!S.redeemWin(id)){toast('状态不对，无法兑奖');return;}
+  persist(function(){toast('已标记发奖');render();});
 }
 
 /* ============ 会员 ============ */
@@ -192,8 +224,25 @@ function oSetting(){
       '<div class="field"><label>邀请积分</label><input id="setPtI" type="number" value="'+st.ptInvite+'"></div>'+
     '</div>'+
     '<div class="field"><label>多少积分换1次</label><input id="setPtR" type="number" value="'+st.ptRedeem+'"></div>'+
+    '<div class="grid2">'+
+      '<div class="field"><label>单次付费送抽奖(次)</label><input id="setChS" type="number" value="'+(st.lottery.chancesSingle||1)+'"></div>'+
+      '<div class="field"><label>买次卡送抽奖(次)</label><input id="setChC" type="number" value="'+(st.lottery.chancesCard||12)+'"></div>'+
+    '</div>'+
     '<div class="field"><label>馆主密码</label><input id="setPin" type="text" value="'+st.pin+'"></div>'+
     '<button class="btn" onclick="saveSetting()">保存设置</button>'+
+  '</div>'+
+  '<div class="card"><div class="row" style="margin-bottom:8px"><div style="font-weight:700">抽奖奖品池</div><button class="btn sm ghost" onclick="addPrize()">+ 加奖品</button></div>'+
+    '<div class="mini" style="margin-bottom:10px">概率为权重（不必凑满100，谢谢参与自动补齐）。库存0=不再抽中。赞助商填了会显示在球友端。</div>'+
+    (st.lottery.prizes||[]).map(function(p,i){return '<div class="pill" style="align-items:flex-start">'+
+      '<div class="info"><div class="field" style="margin-bottom:6px"><input id="pzName'+i+'" value="'+esc(p.name)+'" placeholder="奖品名"></div>'+
+      '<div class="grid2" style="gap:6px">'+
+        '<div class="field" style="margin:0"><input id="pzProb'+i+'" type="number" value="'+(p.prob||0)+'" placeholder="概率%"></div>'+
+        '<div class="field" style="margin:0"><input id="pzStock'+i+'" type="number" value="'+(p.stock===undefined?999:p.stock)+'" placeholder="库存"></div>'+
+      '</div>'+
+      '<div class="field" style="margin:6px 0 0"><input id="pzSponsor'+i+'" value="'+esc(p.sponsor||'')+'" placeholder="赞助商(选填)"></div></div>'+
+      '<button class="btn sm warn" onclick="delPrize('+i+')" style="flex-shrink:0">删</button></div>';}).join('')+
+    '<div class="field" style="margin-top:10px"><label>谢谢参与概率(权重)</label><input id="setThanks" type="number" value="'+(st.lottery.thanks||77)+'"></div>'+
+    '<button class="btn blue" onclick="savePrizes()">保存奖池</button>'+
   '</div>'+
   '<div class="card"><div style="font-weight:700;margin-bottom:8px">数据备份</div>'+
     '<div class="mini" style="margin-bottom:10px">数据已存仓库云端。仍建议定期导出备份，防止误操作。</div>'+
@@ -210,8 +259,31 @@ function saveSetting(){
   st.single=+g('setSingle')||15;st.cardPrice=+g('setCardP')||150;
   st.cardBuy=+g('setBuy')||10;st.cardGift=+g('setGift')||2;
   st.ptVisit=+g('setPtV')||10;st.ptInvite=+g('setPtI')||20;st.ptRedeem=+g('setPtR')||100;
+  st.lottery.chancesSingle=Math.max(0,+g('setChS')||0);
+  st.lottery.chancesCard=Math.max(0,+g('setChC')||0);
   if(g('setPin'))st.pin=g('setPin');
   persist(function(){toast('设置已保存');render();});
+}
+function addPrize(){
+  S.DB.settings.lottery.prizes.push({id:S.uid(),name:'新奖品',prob:5,stock:20,kind:'goods',sponsor:''});
+  render();
+}
+function delPrize(i){
+  if(!conf('删除这个奖品？'))return;
+  S.DB.settings.lottery.prizes.splice(i,1);render();
+}
+function savePrizes(){
+  var st=S.DB.settings,ps=st.lottery.prizes;
+  ps.forEach(function(p,i){
+    var nm=document.getElementById('pzName'+i),pb=document.getElementById('pzProb'+i),
+        sk=document.getElementById('pzStock'+i),sp=document.getElementById('pzSponsor'+i);
+    if(nm)p.name=nm.value.trim()||'奖品';
+    if(pb)p.prob=Math.max(0,+pb.value||0);
+    if(sk)p.stock=Math.max(0,+sk.value||0);
+    if(sp)p.sponsor=sp.value.trim();
+  });
+  var tk=document.getElementById('setThanks');if(tk)st.lottery.thanks=Math.max(0,+tk.value||0);
+  persist(function(){toast('奖池已保存');render();});
 }
 function uploadQR(input){
   var f=input.files[0];if(!f)return;
@@ -236,9 +308,9 @@ function importData(input){
   var rd=new FileReader();
   rd.onload=function(e){try{var d=JSON.parse(e.target.result);if(!d.members||!d.settings)throw 0;
     if(!conf('导入将覆盖云端全部数据，确定？'))return;
-    var fresh=Object.assign(S.clone({members:[],orders:[],ledger:[],checkins:[],queues:{},settings:{}}),d);
+    var fresh=S.normalize(d);
     localStorage.setItem('xy_guests_import',JSON.stringify(fresh));
-    S.DB.members=fresh.members;S.DB.orders=fresh.orders;S.DB.ledger=fresh.ledger;S.DB.checkins=fresh.checkins;S.DB.queues=fresh.queues;S.DB.settings=fresh.settings;
+    S.DB.members=fresh.members;S.DB.orders=fresh.orders;S.DB.ledger=fresh.ledger;S.DB.checkins=fresh.checkins;S.DB.queues=fresh.queues;S.DB.settings=fresh.settings;S.DB.wins=fresh.wins;
     persist(function(){toast('导入成功并已同步云端');render();});
   }catch(err){toast('文件格式不对');}};
   rd.readAsText(f);
