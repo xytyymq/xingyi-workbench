@@ -125,17 +125,23 @@ function doCheckin(){
 
 /* ============ 兑奖 ============ */
 function oPrize(){
-  var ready=S.pendingWins();
-  var pend=S.DB.wins.filter(function(w){return w.status==='pending';});
-  var done=S.DB.wins.filter(function(w){return w.status==='redeemed';});
+  /* 现金奖核销即自动到账，无需馆主手动发；这里只列需人工发的实物/赞助奖 */
+  var ready=S.pendingWins().filter(function(w){return w.kind!=='cash';});
+  var pend=S.DB.wins.filter(function(w){return w.status==='pending'&&w.kind!=='cash';});
+  var cashDone=S.DB.wins.filter(function(w){return w.kind==='cash'&&w.status==='redeemed';});
+  var done=S.DB.wins.filter(function(w){return w.status==='redeemed'&&w.kind!=='cash';});
   var row=function(w,showBtn){
     var mm=S.getM(w.phone);
     return '<div class="list-item"><div class="row"><div><div class="t1">'+esc(w.prizeName)+'</div>'+
       '<div class="t2">'+esc(mm?mm.name:w.phone.slice(-4))+' · '+S.fmt(w.ts)+(w.sponsor&&w.sponsor!=='待填'?' · 赞助:'+esc(w.sponsor):'')+'</div></div>'+
       (showBtn?'<button class="btn sm" onclick="doRedeem(\''+w.id+'\')">已发奖</button>':'<span class="tag g">已兑</span>')+'</div></div>';
   };
-  return '<div class="hint">球友付款登记后即开奖。中奖需你核销对应付款订单后才生效；这里确认已把奖品发出去。</div>'+
-  '<div class="card"><div class="row" style="margin-bottom:6px"><div style="font-weight:700">待发奖（付款已核销）</div><span class="tag lime">'+ready.length+'人</span></div>'+
+  var cashTotal=cashDone.reduce(function(a,w){return a+(+w.amount||0);},0);
+  return '<div class="hint">现金红包在核销付款后自动进球友账户，无需你发；实物/赞助奖在这里点「已发奖」确认。</div>'+
+  '<div class="card tight" style="margin-bottom:12px;background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff">'+
+    '<div class="row"><div><div class="lbl" style="color:#9FB0D4">现金红包已自动发放</div><div style="font-size:26px;font-weight:800;color:var(--lime);margin-top:2px">¥'+cashTotal+'</div></div>'+
+    '<div style="text-align:right;color:#B7C2DE;font-size:12px">共 '+cashDone.length+' 笔<br>核销即到账</div></div></div>'+
+  '<div class="card"><div class="row" style="margin-bottom:6px"><div style="font-weight:700">待发奖 · 实物/赞助（付款已核销）</div><span class="tag lime">'+ready.length+'人</span></div>'+
     (ready.length?ready.map(function(w){return row(w,true);}).join(''):'<div class="empty">暂无待发奖</div>')+'</div>'+
   '<div class="card"><div class="row" style="margin-bottom:6px"><div style="font-weight:700">中奖待核销付款</div><span class="tag pend">'+pend.length+'人</span></div>'+
     '<div class="mini">这些人付款订单还没核销，中奖暂不生效。先在「检录收款」核销其订单。</div>'+
@@ -152,7 +158,7 @@ function doRedeem(id){
 function oMembers(){
   return '<div class="card"><div class="row" style="margin-bottom:10px"><div style="font-weight:700">会员列表 '+S.DB.members.length+'人</div><button class="btn sm ghost" onclick="exportData()">导出备份</button></div>'+
     (S.DB.members.length?S.DB.members.map(function(m){return '<div class="pill"><div class="av">'+esc(m.name.slice(0,1))+'</div>'+
-      '<div class="info"><div class="n">'+esc(m.name)+' · '+m.phone.slice(-4)+'</div><div class="s">积分'+m.points+' · 次卡'+m.sessions+' · 打球'+m.visits+'次</div></div>'+
+      '<div class="info"><div class="n">'+esc(m.name)+' · '+m.phone.slice(-4)+'</div><div class="s">¥'+(m.wallet||0)+' · 积分'+m.points+' · 次卡'+m.sessions+' · 打球'+m.visits+'次</div></div>'+
       '<button class="btn sm ghost" onclick="editMember(\''+m.phone+'\')">调整</button></div>';}).join(''):'<div class="empty">还没有会员</div>')+
   '</div>'+
   '<div class="card"><div style="font-weight:700;margin-bottom:8px">新增会员</div>'+
@@ -232,7 +238,7 @@ function oSetting(){
     '<button class="btn" onclick="saveSetting()">保存设置</button>'+
   '</div>'+
   '<div class="card"><div class="row" style="margin-bottom:8px"><div style="font-weight:700">抽奖奖品池</div><button class="btn sm ghost" onclick="addPrize()">+ 加奖品</button></div>'+
-    '<div class="mini" style="margin-bottom:10px">概率为权重（不必凑满100，谢谢参与自动补齐）。库存0=不再抽中。赞助商填了会显示在球友端。</div>'+
+    '<div class="mini" style="margin-bottom:10px">填的是权重，球友端自动换算成真实中奖率（权重÷总权重）。金额小的现金权重高、15元免单权重最低。库存0=不再抽中。现金奖核销后自动到账，无需发。</div>'+
     (st.lottery.prizes||[]).map(function(p,i){return '<div class="pill" style="align-items:flex-start">'+
       '<div class="info"><div class="field" style="margin-bottom:6px"><input id="pzName'+i+'" value="'+esc(p.name)+'" placeholder="奖品名"></div>'+
       '<div class="grid2" style="gap:6px">'+
