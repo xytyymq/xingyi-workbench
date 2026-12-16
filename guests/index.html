@@ -133,6 +133,9 @@ function gCard(m){
     '<div class="stat lime"><div class="lbl">我的积分</div><div class="big num">'+m.points+'</div><div class="mini" style="color:#5A7320;margin-top:4px">满'+S.DB.settings.ptRedeem+'分换1次</div></div>'+
     '<div class="stat"><div class="lbl">次卡剩余</div><div class="big num">'+m.sessions+'</div><div class="mini" style="color:#9FB0D4;margin-top:4px">每次打球扣1次</div></div>'+
   '</div>'+
+  '<div class="card tight" style="margin-top:12px;background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff">'+
+    '<div class="row"><div><div class="lbl" style="color:#9FB0D4">现金红包余额</div><div style="font-size:28px;font-weight:800;color:var(--lime);margin-top:2px">¥'+(m.wallet||0)+'</div></div>'+
+    '<div style="text-align:right;color:#B7C2DE;font-size:12px;line-height:1.5">抽奖中的现金<br>自动存入 · 打球可抵扣</div></div></div>'+
   '<div class="card" style="margin-top:14px">'+
     '<div class="row"><div><div style="font-weight:700">积分兑换</div><div class="muted">'+m.points+'分可换 '+Math.floor(m.points/S.DB.settings.ptRedeem)+' 次打球</div></div>'+
     '<button class="btn sm blue" '+(m.points<S.DB.settings.ptRedeem?'disabled':'')+' onclick="redeem()">换1次</button></div>'+
@@ -223,16 +226,22 @@ function gLucky(m){
   var chance=m.lottery||0;
   var statusTxt=function(w){
     if(w.kind==='none')return '<span class="tag g">未中奖</span>';
+    if(w.kind==='cash')return '<span class="tag lime">¥'+(+w.amount||0)+' 已到账</span>';
     if(w.status==='pending')return '<span class="tag pend">待核销 · 兑奖需馆主确认付款</span>';
     if(w.status==='confirmed')return '<span class="tag ok">待兑奖 · 找馆主领</span>';
     if(w.status==='redeemed')return '<span class="tag g">已兑奖</span>';
     return '';
   };
-  var prizeList=(S.DB.settings.lottery.prizes||[]).map(function(p){
+  /* 真实概率 = 该项权重 / (所有权重+谢谢权重)，UI 显示真实百分比而非权重 */
+  var cfg=S.DB.settings.lottery;
+  var wsum=(cfg.prizes||[]).reduce(function(a,p){return a+(+p.prob||0);},0)+(+cfg.thanks||0);
+  var realPct=function(p){return wsum>0?((+p.prob||0)/wsum*100).toFixed(1)+'%':'0%';};
+  var prizeList=(cfg.prizes||[]).map(function(p){
     return '<div class="list-item"><div class="row"><div><div class="t1">'+esc(p.name)+'</div>'+
       (p.sponsor&&p.sponsor!=='待填'?'<div class="t2">赞助：'+esc(p.sponsor)+'</div>':'')+'</div>'+
-      '<span class="tag '+(p.kind==='coupon'?'lime':'g')+'">'+(p.prob||0)+'%</span></div></div>';
+      '<span class="tag '+(p.kind==='cash'?'lime':'g')+'">'+realPct(p)+'</span></div></div>';
   }).join('');
+  var thanksPct=wsum>0?((+cfg.thanks||0)/wsum*100).toFixed(1)+'%':'0%';
   return '<div class="hint">付款登记后自动获得抽奖机会。转盘即时出结果，中奖需馆主核销你的付款后才可兑奖。</div>'+
   '<div class="card" style="text-align:center">'+
     '<div class="lbl">我的抽奖机会</div>'+
@@ -245,8 +254,8 @@ function gLucky(m){
     '<button class="btn" id="luckyWrapBtn" '+(chance<=0||spinning?'disabled':'')+' onclick="doDraw()">'+(spinning?'转动中…':(chance>0?'立即抽奖（消耗1次）':'暂无抽奖机会 · 先去打球付款'))+'</button>'+
     '<div id="drawResult" style="margin-top:12px">'+(lastResult?resultHTML(lastResult):'')+'</div>'+
   '</div>'+
-  '<div class="card"><div class="row" style="margin-bottom:6px"><div style="font-weight:700">奖品池</div><span class="muted">概率后台可调</span></div>'+prizeList+
-    '<div class="list-item"><div class="row"><div class="t1">谢谢参与</div><span class="tag g">'+(S.DB.settings.lottery.thanks||0)+'%</span></div></div>'+
+  '<div class="card"><div class="row" style="margin-bottom:6px"><div style="font-weight:700">奖品池</div><span class="muted">中奖概率 · 现金自动到账</span></div>'+prizeList+
+    '<div class="list-item"><div class="row"><div class="t1">谢谢参与</div><span class="tag g">'+thanksPct+'</span></div></div>'+
   '</div>'+
   '<div class="card"><div style="font-weight:700;margin-bottom:6px">我的中奖记录</div>'+
     (wins.length?wins.slice(0,15).map(function(w){
@@ -259,6 +268,10 @@ function resultHTML(r){
   if(r.err)return '<div class="hint">'+esc(r.err)+'</div>';
   var w=r.win;
   if(w.kind==='none')return '<div class="hint" style="background:#EEF2FA;color:var(--sub)">差一点点！谢谢参与，再接再厉 🏸</div>';
+  if(w.kind==='cash')return '<div style="background:linear-gradient(135deg,var(--lime),#E8FF9E);border-radius:13px;padding:16px;color:var(--navy)">'+
+    '<div style="font-size:13px;font-weight:600">🎉 恭喜抽中现金红包</div>'+
+    '<div style="font-size:26px;font-weight:800;margin:6px 0">¥'+(+w.amount||0)+' <span style="font-size:14px">'+(w.amount===15?'· 免单！':'已存入你的账户')+'</span></div>'+
+    '<div style="font-size:12px;color:#5A7320">'+(w.status==='redeemed'?'钱已到账，下次打球可直接抵扣':'馆主核销你的付款后自动到账')+'</div></div>';
   return '<div style="background:linear-gradient(135deg,var(--lime),#E8FF9E);border-radius:13px;padding:16px;color:var(--navy)">'+
     '<div style="font-size:13px;font-weight:600">🎉 恭喜抽中</div>'+
     '<div style="font-size:21px;font-weight:800;margin:6px 0">'+esc(w.prizeName)+'</div>'+
