@@ -18,50 +18,156 @@
     "lottery": {
       "prizes": [
         {
-          "id": "p1",
-          "name": "免单券 · 下次免费打1次",
+          "id": "c1",
+          "name": "现金红包 1元",
+          "prob": 30,
+          "stock": 999,
+          "kind": "cash",
+          "amount": 1
+        },
+        {
+          "id": "c2",
+          "name": "现金红包 2元",
+          "prob": 22,
+          "stock": 999,
+          "kind": "cash",
+          "amount": 2
+        },
+        {
+          "id": "c3",
+          "name": "现金红包 3元",
+          "prob": 16,
+          "stock": 999,
+          "kind": "cash",
+          "amount": 3
+        },
+        {
+          "id": "c4",
+          "name": "现金红包 4元",
+          "prob": 12,
+          "stock": 999,
+          "kind": "cash",
+          "amount": 4
+        },
+        {
+          "id": "c5",
+          "name": "现金红包 5元",
+          "prob": 9,
+          "stock": 999,
+          "kind": "cash",
+          "amount": 5
+        },
+        {
+          "id": "c6",
+          "name": "现金红包 6元",
+          "prob": 7,
+          "stock": 999,
+          "kind": "cash",
+          "amount": 6
+        },
+        {
+          "id": "c7",
+          "name": "现金红包 7元",
+          "prob": 5,
+          "stock": 999,
+          "kind": "cash",
+          "amount": 7
+        },
+        {
+          "id": "c8",
+          "name": "现金红包 8元",
+          "prob": 4,
+          "stock": 999,
+          "kind": "cash",
+          "amount": 8
+        },
+        {
+          "id": "c9",
+          "name": "现金红包 9元",
+          "prob": 3,
+          "stock": 999,
+          "kind": "cash",
+          "amount": 9
+        },
+        {
+          "id": "c10",
+          "name": "现金红包 10元",
+          "prob": 2.5,
+          "stock": 999,
+          "kind": "cash",
+          "amount": 10
+        },
+        {
+          "id": "c11",
+          "name": "现金红包 11元",
           "prob": 2,
           "stock": 999,
-          "kind": "coupon"
+          "kind": "cash",
+          "amount": 11
         },
         {
-          "id": "p2",
-          "name": "5元抵扣券",
-          "prob": 8,
+          "id": "c12",
+          "name": "现金红包 12元",
+          "prob": 1.5,
           "stock": 999,
-          "kind": "coupon"
+          "kind": "cash",
+          "amount": 12
         },
         {
-          "id": "p3",
+          "id": "c13",
+          "name": "现金红包 13元",
+          "prob": 1,
+          "stock": 999,
+          "kind": "cash",
+          "amount": 13
+        },
+        {
+          "id": "c14",
+          "name": "现金红包 14元",
+          "prob": 0.8,
+          "stock": 999,
+          "kind": "cash",
+          "amount": 14
+        },
+        {
+          "id": "c15",
+          "name": "免单券 · 现金15元",
+          "prob": 0.6,
+          "stock": 999,
+          "kind": "cash",
+          "amount": 15
+        },
+        {
+          "id": "g3",
           "name": "羽毛球手胶 1 条",
-          "prob": 6,
+          "prob": 4,
           "stock": 30,
           "kind": "goods"
         },
         {
-          "id": "p4",
+          "id": "g4",
           "name": "训练球 1 桶",
-          "prob": 2,
+          "prob": 0.3,
           "stock": 10,
           "kind": "goods"
         },
         {
-          "id": "p5",
+          "id": "g5",
           "name": "球线 1 根（含穿线）",
-          "prob": 2,
+          "prob": 1.5,
           "stock": 10,
           "kind": "goods"
         },
         {
-          "id": "p6",
+          "id": "s6",
           "name": "商家赞助奖",
-          "prob": 5,
+          "prob": 3,
           "stock": 20,
           "kind": "sponsor",
           "sponsor": "待填"
         }
       ],
-      "thanks": 77,
+      "thanks": 55,
       "chancesSingle": 1,
       "chancesCard": 12
     }
