@@ -11,16 +11,31 @@
   var PATH='data/guests.json';
   var CACHE='xy_guests_cache_v1';
 
+  /* 奖池 v3：现金红包 1-15元（金额越小权重越高，15元=免单），取消抵扣券/免单券；
+     手胶概率 = 8元现金档权重；训练球全场最低。现金走系统钱包余额，馆主核销付款后自动到账。 */
   var LOTTERY_DEFAULT={
     prizes:[
-      {id:'p1',name:'免单券 · 下次免费打1次',prob:2,stock:999,kind:'coupon'},
-      {id:'p2',name:'5元抵扣券',prob:8,stock:999,kind:'coupon'},
-      {id:'p3',name:'羽毛球手胶 1 条',prob:6,stock:30,kind:'goods'},
-      {id:'p4',name:'训练球 1 桶',prob:2,stock:10,kind:'goods'},
-      {id:'p5',name:'球线 1 根（含穿线）',prob:2,stock:10,kind:'goods'},
-      {id:'p6',name:'商家赞助奖',prob:5,stock:20,kind:'sponsor',sponsor:'待填'}
+      {id:'c1',name:'现金红包 1元',prob:30,stock:999,kind:'cash',amount:1},
+      {id:'c2',name:'现金红包 2元',prob:22,stock:999,kind:'cash',amount:2},
+      {id:'c3',name:'现金红包 3元',prob:16,stock:999,kind:'cash',amount:3},
+      {id:'c4',name:'现金红包 4元',prob:12,stock:999,kind:'cash',amount:4},
+      {id:'c5',name:'现金红包 5元',prob:9,stock:999,kind:'cash',amount:5},
+      {id:'c6',name:'现金红包 6元',prob:7,stock:999,kind:'cash',amount:6},
+      {id:'c7',name:'现金红包 7元',prob:5,stock:999,kind:'cash',amount:7},
+      {id:'c8',name:'现金红包 8元',prob:4,stock:999,kind:'cash',amount:8},
+      {id:'c9',name:'现金红包 9元',prob:3,stock:999,kind:'cash',amount:9},
+      {id:'c10',name:'现金红包 10元',prob:2.5,stock:999,kind:'cash',amount:10},
+      {id:'c11',name:'现金红包 11元',prob:2,stock:999,kind:'cash',amount:11},
+      {id:'c12',name:'现金红包 12元',prob:1.5,stock:999,kind:'cash',amount:12},
+      {id:'c13',name:'现金红包 13元',prob:1,stock:999,kind:'cash',amount:13},
+      {id:'c14',name:'现金红包 14元',prob:0.8,stock:999,kind:'cash',amount:14},
+      {id:'c15',name:'免单券 · 现金15元',prob:0.6,stock:999,kind:'cash',amount:15},
+      {id:'g3',name:'羽毛球手胶 1 条',prob:4,stock:30,kind:'goods'},
+      {id:'g4',name:'训练球 1 桶',prob:0.3,stock:10,kind:'goods'},
+      {id:'g5',name:'球线 1 根（含穿线）',prob:1,stock:10,kind:'goods'},
+      {id:'s6',name:'商家赞助奖',prob:3,stock:20,kind:'sponsor',sponsor:'待填'}
     ],
-    thanks:77,
+    thanks:70,
     chancesSingle:1,
     chancesCard:12
   };
@@ -42,6 +57,7 @@
     if(!Array.isArray(x.settings.lottery.prizes)||!x.settings.lottery.prizes.length) x.settings.lottery.prizes=clone(LOTTERY_DEFAULT.prizes);
     if(!Array.isArray(x.wins)) x.wins=[];
     if(!Array.isArray(x.members)) x.members=[];
+    x.members.forEach(function(m){if(typeof m.wallet!=='number')m.wallet=0;});
     if(!Array.isArray(x.orders)) x.orders=[];
     if(!Array.isArray(x.ledger)) x.ledger=[];
     if(!Array.isArray(x.checkins)) x.checkins=[];
@@ -101,7 +117,8 @@
   function getM(p){return DB.members.find(function(m){return m.phone===p;});}
   function upM(p,name,ref){
     var m=getM(p);
-    if(!m){m={phone:p,name:name||'球友',points:0,sessions:0,visits:0,lottery:0,joinDate:today(),referredBy:''};DB.members.push(m);}
+    if(!m){m={phone:p,name:name||'球友',points:0,sessions:0,visits:0,lottery:0,wallet:0,joinDate:today(),referredBy:''};DB.members.push(m);}
+    if(typeof m.wallet!=='number')m.wallet=0;
     else if(name&&m.name==='球友'){m.name=name;}
     if(ref&&/^1\d{10}$/.test(ref)&&ref!==p&&!m.referredBy){m.referredBy=ref;upM(ref);}
     return m;
@@ -123,12 +140,22 @@
     }else if(o.type==='card'){
       m.sessions+=DB.settings.cardBuy+DB.settings.cardGift;ledger(o.phone,'card',DB.settings.cardBuy+DB.settings.cardGift,'购买次卡');giveInvite(m);
     }else if(o.type==='redeem'){
-      if(m.sessions>0){m.sessions--;ledger(o.phone,'use',-1,'兑换扣1次');}
-      else{DB.checkins.unshift({id:uid(),phone:o.phone,date:today(),mode:'redeem',ts:Date.now()});}
-      ledger(o.phone,'redeem_ok',0,'兑换已到账');
+      /* 积分兑换：积分已在 redeem() 时扣除，这里只记一次打球，绝不能再扣次卡（原来双重扣费） */
+      DB.checkins.unshift({id:uid(),phone:o.phone,date:today(),mode:'redeem',ts:Date.now()});
+      ledger(o.phone,'redeem_ok',0,'积分兑换打球已到账');
     }
-    /* 核销订单后：该订单关联的中奖从 pending 转 confirmed（中奖生效、可兑） */
-    DB.wins.forEach(function(w){if(w.orderId===id&&w.status==='pending')w.status='confirmed';});
+    /* 核销订单后：该订单关联的中奖从 pending 转 confirmed 并入账 */
+    DB.wins.forEach(function(w){
+      if(w.orderId===id&&w.status==='pending'){
+        w.status='confirmed';
+        /* 现金红包：核销即自动入钱包，无需馆主再手动发；实物/赞助仍需馆主确认发奖 */
+        if(w.kind==='cash'&&+w.amount>0&&m){
+          m.wallet=(m.wallet||0)+(+w.amount);
+          w.status='redeemed';w.redeemedAt=Date.now();
+          ledger(o.phone,'cash',+w.amount,'现金红包到账 +'+w.amount+'元');
+        }
+      }
+    });
     return true;
   }
   function checkin(p,mode){
@@ -167,12 +194,22 @@
     if(!(m.lottery>0))return {err:'没有抽奖机会，先扫码付款登记'};
     m.lottery--;
     var prize=pickPrize();
-    var win={id:uid(),phone:phone,orderId:orderId||'',status:'pending',ts:Date.now()};
+    /* bug修复：若绑定订单已核销（先付款核销、后抽奖），中奖直接生效，不再卡在 pending */
+    var ord=orderId?DB.orders.find(function(o){return o.id===orderId;}):null;
+    var paid=ord&&ord.status==='confirmed';
+    var win={id:uid(),phone:phone,orderId:orderId||'',status:paid?'confirmed':'pending',ts:Date.now()};
     if(prize){
       if(prize.stock!==undefined&&prize.stock>0)prize.stock--;
       win.prizeId=prize.id;win.prizeName=prize.name;win.kind=prize.kind;
       win.sponsor=prize.sponsor||'';
+      win.amount=+(prize.amount||0);
       ledger(phone,'lottery',0,'抽中 '+prize.name);
+      /* 已核销订单抽中现金：立即入钱包 */
+      if(paid&&prize.kind==='cash'&&win.amount>0){
+        m.wallet=(m.wallet||0)+win.amount;
+        win.status='redeemed';win.redeemedAt=Date.now();
+        ledger(phone,'cash',win.amount,'现金红包到账 +'+win.amount+'元');
+      }
     }else{
       win.prizeId='thanks';win.prizeName='谢谢参与';win.kind='none';win.status='none';
       ledger(phone,'lottery',0,'抽奖未中奖');
