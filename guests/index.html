@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0C1C42">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>星羿散客台 · 球友端</title>
+<title>星羿球友服务中心</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -16,11 +16,16 @@
 <script>
 var S=window.XYStore;
 var CUR=localStorage.getItem('xy_guests_cur')||'';
-var TAB='card';
+var TAB='home';
 var selType='single';
+var LUCKY_URL='https://xingyi-brawl.app.workbuddy.host/?sharecode=YQGZG7ASD3';
+var MATCH_URL='https://xingyi-brawl.app.workbuddy.host/?sharecode=YQGZG7ASD3';
+var STUDY_URL='https://xytyymq.github.io/xingyi-workbench/badminton-selfstudy/';
 var IC={
+ home:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>',
  card:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>',
  pay:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16v11H4z"/><path d="M4 11h16"/><circle cx="16" cy="15" r="1"/></svg>',
+ lucky:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 109 9l-4-2 2-4"/><circle cx="12" cy="12" r="2.5"/></svg>',
  queue:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>',
  invite:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13h18"/><path d="M12 9c-4 0-5-5-2-5 1.5 0 2 2 2 5zm0 0c4 0 5-5 2-5-1.5 0-2 2-2 5z"/></svg>'
 };
@@ -28,12 +33,12 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'
 function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show');},1900);}
 function conf(m){return window.confirm(m);}
 
-function hd(title,sub){return '<div class="hd"><div class="brand"><i></i>星羿体育 · 散客台</div><h1>'+title+'</h1><p>'+sub+'</p></div>';}
+function hd(title,sub){return '<div class="hd"><div class="brand"><i></i>星羿体育 · 球友服务中心</div><h1>'+title+'</h1><p>'+sub+'</p></div>';}
 function frame(inner,hideTabs){
   var tabs='';
   if(!hideTabs){
     tabs='<div class="tabs">'+
-      tabBtn('card','我的卡',IC.card)+tabBtn('pay','去打球',IC.pay)+tabBtn('queue','接龙',IC.queue)+tabBtn('invite','邀请',IC.invite)+
+      tabBtn('home','首页',IC.home)+tabBtn('card','我的卡',IC.card)+tabBtn('lucky','抽奖',IC.lucky)+tabBtn('pay','打球',IC.pay)+tabBtn('more','更多',IC.queue)+
     '</div>';
   }
   document.getElementById('app').innerHTML=inner+tabs;
@@ -43,12 +48,12 @@ function gtab(k){TAB=k;render();}
 
 /* 身份 */
 function needIdentity(){
-  frame('<div class="wrap">'+hd('欢迎来星羿','填一次手机号，以后自动认你，随时查积分')+
+  frame('<div class="wrap">'+hd('欢迎来星羿','填一次手机号，积分·次卡·抽奖·赛事·自学全打通')+
     '<div class="card" style="margin-top:14px">'+
       '<div class="field"><label>你的称呼</label><input id="inName" placeholder="怎么称呼你"></div>'+
       '<div class="field"><label>手机号（用于识别身份/查积分）</label><input id="inPhone" type="tel" inputmode="numeric" maxlength="11" placeholder="11位手机号"></div>'+
       '<div class="field"><label>谁邀请你来的？（选填）</label><input id="inRef" type="tel" inputmode="numeric" maxlength="11" placeholder="推荐人手机号"></div>'+
-      '<button class="btn" onclick="doRegister()">确定，开始打球</button>'+
+      '<button class="btn" onclick="doRegister()">确定，进入服务中心</button>'+
       '<p class="mini" style="text-align:center;margin-top:10px">手机号是你查积分的唯一凭证，请记牢</p>'+
     '</div></div>',true);
 }
@@ -71,17 +76,54 @@ function persist(cb){
 function render(){
   var m=CUR&&S.getM(CUR);
   if(!m){needIdentity();return;}
+  if(TAB==='home'){renderHome(m);return;}
   var body='';
   if(TAB==='card')body=gCard(m);
   if(TAB==='pay')body=gPay(m);
-  if(TAB==='queue')body=gQueue(m);
-  if(TAB==='invite')body=gInvite(m);
+  if(TAB==='lucky')body=gLucky(m);
+  if(TAB==='more')body=gMore(m);
   var top='<div class="wrap" style="padding-top:12px">'+
     '<div class="row" style="margin-bottom:12px">'+
       '<div><div class="lbl">当前球友</div><div style="font-weight:700;font-size:16px">'+esc(m.name)+' · '+m.phone.slice(-4)+'</div></div>'+
       '<button class="link" onclick="switchUser()">切换</button>'+
     '</div>';
   frame(top+body+'</div>');
+}
+
+/* 服务中心首页 */
+function gHome(m){return '';}
+function renderHome(){
+  var m=S.getM(CUR);
+  var h=hd('星羿球友服务中心','一个码，积分·比赛·自学·抽奖全都有');
+  var cards=[
+    {k:'card',t:'我的积分',s:'查余额 · 次卡 · 明细',ic:IC.card,cls:'card lime',v:m.points+' 分',sub:'满'+S.DB.settings.ptRedeem+'分换1次'},
+    {k:'lucky',t:'扫码抽奖',t2:'抽奖',s:'付款即开 · 有机会免单',ic:IC.lucky,cls:'stat-orange',v:(m.lottery||0)+' 次',sub:'点进去转转盘'},
+    {k:'match',t:'赛事中心',s:'四种玩法 · 随时开赛',ic:'',v:'入场',sub:'比赛现场平台'},
+    {k:'study',t:'成人自学',s:'5组19式 · 在家也能练',ic:'',v:'学习',sub:'v8.2 完整版'}
+  ];
+  var grid='<div class="grid2" style="margin-top:14px">'+
+    '<div class="stat lime" onclick="gtab(\'card\')" style="cursor:pointer"><div class="lbl">我的积分</div><div class="big num">'+m.points+'</div><div class="mini" style="color:#5A7320;margin-top:4px">满'+S.DB.settings.ptRedeem+'分换1次 ›</div></div>'+
+    '<div class="stat orange" onclick="gtab(\'lucky\')" style="cursor:pointer"><div class="lbl">抽奖机会</div><div class="big num">'+(m.lottery||0)+'</div><div class="mini" style="color:#FFE0D2;margin-top:4px">付款即得 · 去抽奖 ›</div></div>'+
+  '</div>';
+  var menu='<div class="card" style="margin-top:14px;padding:6px">'+
+    menuRow('🏆','赛事中心','签到 · 配对 · 记分 · 实时榜 · 颁奖图',"window.open(MATCH_URL,'_blank')")+
+    menuRow('📚','成人羽毛球自学','自检 · 技术库19式 · 周打卡 · 新手必看',"window.open(STUDY_URL,'_blank')")+
+    menuRow('💳','我的次卡与积分明细','次卡余额 '+m.sessions+' 次 · 累计打球 '+m.visits+' 场',"gtab('card')")+
+    menuRow('🎟️','扫码抽奖','付款即开 · 免单券/实物/赞助奖',"gtab('lucky')")+
+    menuRow('🏸','每日接龙报名','人少改短场 · 天天有局',"gtab('more')")+
+    menuRow('🎁','邀请好友','双方各得'+S.DB.settings.ptInvite+'积分',"gtab('more')")+
+  '</div>';
+  frame('<div class="wrap">'+hd('你好，'+esc(m.name),'星羿球友服务中心 · 打球、比赛、抽奖、学习，一个入口全搞定')+grid+menu+
+    '<p class="mini" style="text-align:center;margin:14px 0">星羿体育 · 见证每一次成长 🏸</p></div>');
+}
+function menuRow(emoji,title,sub,act){
+  return '<div class="pill" style="margin:0;padding:13px" onclick="'+act+'">'+
+    '<div style="font-size:22px;width:34px;text-align:center;flex-shrink:0">'+emoji+'</div>'+
+    '<div class="info"><div class="n">'+title+'</div><div class="s">'+sub+'</div></div>'+
+    '<div style="color:var(--sub);font-size:18px">›</div></div>';
+}
+function gMore(m){
+  return gQueue(m)+gInvite(m);
 }
 
 function gCard(m){
@@ -121,8 +163,13 @@ function gPay(m){
 function submitOrder(){
   var type=selType;
   var amount=type==='single'?S.DB.settings.single:S.DB.settings.cardPrice;
-  S.DB.orders.unshift({id:S.uid(),phone:CUR,type:type,amount:amount,status:'pending',ts:Date.now()});
-  persist(function(){toast('已登记，等馆主核销');TAB='pay';render();});
+  var oid=S.uid();
+  S.DB.orders.unshift({id:oid,phone:CUR,type:type,amount:amount,status:'pending',ts:Date.now()});
+  var m=S.getM(CUR);
+  var chances=S.grantLottery(type);
+  m.lottery=(m.lottery||0)+chances;
+  S.ledger(CUR,'lottery_gift',0,'付款登记 · 得'+chances+'次抽奖');
+  persist(function(){toast(chances?'已登记！赠你'+chances+'次抽奖机会':'已登记，等馆主核销');TAB=chances?'lucky':'pay';render();});
 }
 function redeem(){
   var m=S.getM(CUR);var need=S.DB.settings.ptRedeem;
@@ -167,6 +214,75 @@ function gInvite(m){
   '<div class="card"><div class="row" style="margin-bottom:8px"><div style="font-weight:700">我已邀请</div><span class="tag lime">累计+'+earned+'分</span></div>'+
     (invited.length?invited.map(function(x){return '<div class="list-item"><div class="row"><div><div class="t1">'+esc(x.name)+'</div><div class="t2">'+x.phone.slice(-4)+' · '+x.joinDate+'</div></div><span class="tag g">'+(x.visits>0?'已来打球':'待首单')+'</span></div></div>';}).join(''):'<div class="empty">还没邀请到人</div>')+
   '</div>';
+}
+
+/* ---------- 扫码抽奖 ---------- */
+var spinning=false,lastResult=null;
+function gLucky(m){
+  var wins=S.myWins(CUR);
+  var chance=m.lottery||0;
+  var statusTxt=function(w){
+    if(w.kind==='none')return '<span class="tag g">未中奖</span>';
+    if(w.status==='pending')return '<span class="tag pend">待核销 · 兑奖需馆主确认付款</span>';
+    if(w.status==='confirmed')return '<span class="tag ok">待兑奖 · 找馆主领</span>';
+    if(w.status==='redeemed')return '<span class="tag g">已兑奖</span>';
+    return '';
+  };
+  var prizeList=(S.DB.settings.lottery.prizes||[]).map(function(p){
+    return '<div class="list-item"><div class="row"><div><div class="t1">'+esc(p.name)+'</div>'+
+      (p.sponsor&&p.sponsor!=='待填'?'<div class="t2">赞助：'+esc(p.sponsor)+'</div>':'')+'</div>'+
+      '<span class="tag '+(p.kind==='coupon'?'lime':'g')+'">'+(p.prob||0)+'%</span></div></div>';
+  }).join('');
+  return '<div class="hint">付款登记后自动获得抽奖机会。转盘即时出结果，中奖需馆主核销你的付款后才可兑奖。</div>'+
+  '<div class="card" style="text-align:center">'+
+    '<div class="lbl">我的抽奖机会</div>'+
+    '<div style="font-size:40px;font-weight:800;color:var(--navy);margin:6px 0">'+chance+' <span style="font-size:15px;color:var(--sub)">次</span></div>'+
+    '<div id="wheelWrap" style="position:relative;width:230px;height:230px;margin:14px auto">'+
+      '<div id="wheel" style="width:100%;height:100%;border-radius:50%;border:5px solid var(--navy);transition:transform 3.2s cubic-bezier(.15,.7,.12,1);background:conic-gradient(#C6F94B 0deg 90deg,#0C1C42 90deg 180deg,#56D8F0 180deg 270deg,#FF7A3D 270deg 360deg)"></div>'+
+      '<div style="position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:22px solid var(--navy)"></div>'+
+      '<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--navy);font-size:15px;z-index:2">GO</div>'+
+    '</div>'+
+    '<button class="btn" id="luckyWrapBtn" '+(chance<=0||spinning?'disabled':'')+' onclick="doDraw()">'+(spinning?'转动中…':(chance>0?'立即抽奖（消耗1次）':'暂无抽奖机会 · 先去打球付款'))+'</button>'+
+    '<div id="drawResult" style="margin-top:12px">'+(lastResult?resultHTML(lastResult):'')+'</div>'+
+  '</div>'+
+  '<div class="card"><div class="row" style="margin-bottom:6px"><div style="font-weight:700">奖品池</div><span class="muted">概率后台可调</span></div>'+prizeList+
+    '<div class="list-item"><div class="row"><div class="t1">谢谢参与</div><span class="tag g">'+(S.DB.settings.lottery.thanks||0)+'%</span></div></div>'+
+  '</div>'+
+  '<div class="card"><div style="font-weight:700;margin-bottom:6px">我的中奖记录</div>'+
+    (wins.length?wins.slice(0,15).map(function(w){
+      return '<div class="list-item"><div class="row"><div><div class="t1">'+esc(w.prizeName)+'</div><div class="t2">'+S.fmt(w.ts)+'</div></div>'+statusTxt(w)+'</div></div>';
+    }).join(''):'<div class="empty">还没有抽奖记录</div>')+
+  '</div>';
+}
+function resultHTML(r){
+  if(!r)return '';
+  if(r.err)return '<div class="hint">'+esc(r.err)+'</div>';
+  var w=r.win;
+  if(w.kind==='none')return '<div class="hint" style="background:#EEF2FA;color:var(--sub)">差一点点！谢谢参与，再接再厉 🏸</div>';
+  return '<div style="background:linear-gradient(135deg,var(--lime),#E8FF9E);border-radius:13px;padding:16px;color:var(--navy)">'+
+    '<div style="font-size:13px;font-weight:600">🎉 恭喜抽中</div>'+
+    '<div style="font-size:21px;font-weight:800;margin:6px 0">'+esc(w.prizeName)+'</div>'+
+    '<div style="font-size:12px;color:#5A7320">已锁定，馆主核销你的付款后即可兑奖</div></div>';
+}
+function doDraw(){
+  if(spinning)return;
+  var m=S.getM(CUR);
+  if(!(m.lottery>0)){toast('暂无抽奖机会，先扫码付款登记');return;}
+  spinning=true;
+  var btn=document.querySelector('#luckyWrapBtn');if(btn){btn.disabled=true;btn.textContent='转动中…';}
+  var recent=S.DB.orders.find(function(o){return o.phone===CUR;})||{id:''};
+  var res=S.draw(CUR,recent.id);
+  var prizeNames=(S.DB.settings.lottery.prizes||[]).map(function(p){return p.name;});
+  var idx=-1;
+  if(res.win&&res.win.kind!=='none'){idx=prizeNames.indexOf(res.win.prizeName);}
+  var seg=90,base=Math.floor(Math.random()*360);
+  var target=base+1080+(idx>=0?(360-(idx*seg+seg/2))%360:0);
+  var wheel=document.getElementById('wheel');
+  if(wheel)wheel.style.transform='rotate('+target+'deg)';
+  persist(function(){
+    lastResult=res;
+    setTimeout(function(){spinning=false;render();},3300);
+  });
 }
 
 S.load().then(function(){render();});
