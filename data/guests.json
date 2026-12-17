@@ -160,11 +160,11 @@
         },
         {
           "id": "s6",
-          "name": "商家赞助奖",
+          "name": "魔女喝喝 · 随机酒水一份",
           "prob": 3,
           "stock": 20,
           "kind": "sponsor",
-          "sponsor": "待填"
+          "sponsor": "魔女喝喝"
         }
       ],
       "thanks": 55,
