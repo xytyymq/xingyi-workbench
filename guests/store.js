@@ -168,11 +168,11 @@
     });
     return true;
   }
-  function checkin(p,mode){
+  function checkin(p,mode,source){
     var m=getM(p);if(!m)return '找不到该会员，请先建档';
     if(mode==='card'){if(m.sessions<=0)return '次卡次数不足';m.sessions--;ledger(p,'use',-1,'打球扣次');}
     m.visits++;m.points+=DB.settings.ptVisit;ledger(p,'visit',DB.settings.ptVisit,'打球1次');
-    DB.checkins.unshift({id:uid(),phone:p,date:today(),mode:mode,ts:Date.now()});
+    DB.checkins.unshift({id:uid(),phone:p,date:today(),mode:mode,src:source||'manual',ts:Date.now()});
     return '';
   }
 
@@ -255,12 +255,59 @@
   function myWins(p){return DB.wins.filter(function(w){return w.phone===p;});}
   function pendingWins(){return DB.wins.filter(function(w){return w.status==='confirmed';});}
 
+  /* ---------- 扫码检录（二维码身份核验） ---------- */
+  /* 会员码内容格式：XY|<phone>|<name>|<ts>
+     用竖线分隔，馆主扫到后直接解析出手机号再找会员。
+     加入 ts 让码带签发时间，便于馆主识别"旧截图"（超过 6 小时需谨慎）。 */
+  function memberCode(phone,name){
+    var m=getM(phone);
+    var nm=(name!==undefined&&name!==null)?name:(m?m.name:'球友');
+    return 'XY|'+phone+'|'+encodeURIComponent(nm||'球友')+'|'+Date.now();
+  }
+  /* 解析扫码内容：容错——纯手机号、带前缀、URL 里带参数、含空格都能认出来 */
+  function parseScan(text){
+    if(!text)return {err:'扫码内容为空'};
+    var s=String(text).trim();
+    /* 1) 标准格式 XY|phone|name|ts */
+    if(s.indexOf('XY|')===0){
+      var parts=s.split('|');
+      if(parts[1]&&/^1\d{10}$/.test(parts[1])){
+        return {phone:parts[1],name:parts[2]?decodeURIComponent(parts[2]):'',ts:+parts[3]||0};
+      }
+    }
+    /* 2) URL 形式 ?phone=xxx */
+    var mm=s.match(/[?&]phone=([^&]+)/);
+    if(mm){var p=decodeURIComponent(mm[1]);if(/^1\d{10}$/.test(p))return {phone:p,name:'',ts:0};}
+    /* 3) 纯手机号 */
+    var d=s.replace(/\D/g,'');
+    if(/^1\d{10}$/.test(d))return {phone:d,name:'',ts:0};
+    /* 4) 后4位（兼容老习惯） */
+    if(/^\d{4}$/.test(d)){
+      var hit=DB.members.find(function(m){return m.phone.slice(-4)===d;});
+      if(hit)return {phone:hit.phone,name:hit.name,ts:0};
+    }
+    return {err:'这不是星羿球友码'};
+  }
+  /* 扫到码之后：返回该会员的检录预览信息（不写数据，馆主确认后再执行） */
+  function scanMember(text){
+    var r=parseScan(text);
+    if(r.err)return r;
+    var m=getM(r.phone);
+    if(!m)return {err:'未找到该球友档案，请让他先建档'};
+    var pend=DB.orders.filter(function(o){return o.phone===m.phone&&o.status==='pending';});
+    return {
+      phone:m.phone,name:m.name,points:m.points||0,sessions:m.sessions||0,
+      wallet:m.wallet||0,visits:m.visits||0,pending:pend,issuedAt:r.ts||0
+    };
+  }
+
   window.XYStore={
     get DB(){return DB;},
     load:load,save:save,clone:clone,uid:uid,today:today,fmt:fmt,normalize:normalize,
     getM:getM,upM:upM,ledger:ledger,giveInvite:giveInvite,confirmOrder:confirmOrder,checkin:checkin,
     availableWallet:availableWallet,canWalletOrder:canWalletOrder,
     grantLottery:grantLottery,draw:draw,redeemWin:redeemWin,myWins:myWins,pendingWins:pendingWins,
+    memberCode:memberCode,parseScan:parseScan,scanMember:scanMember,
     isCloud:function(){return !!SHA;}
   };
 })();
