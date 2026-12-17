@@ -83,17 +83,106 @@
     throw new Error('云端写入失败 '+(j.error||j.message||r.status));
   }
 
-  /* 串行写队列：本地先改内存，写入时读最新 sha 再写，冲突自动重试 */
+  /* ---------- 三方合并（解决两端互相覆盖） ----------
+     背景：球友端和馆主端各自持有整份 JSON，原实现是「谁后写谁整份覆盖」。
+     后果 A：馆主端页面开着不动，客户新注册的会员被馆主端下一次保存整体覆盖掉 → 扫码提示「未建档」。
+     后果 B：球友端旧快照回写，把馆主刚核销的订单改回 pending，积分/次卡/抽奖次数丢失。
+     解法：保存前读最新云端数据，用 base(上次同步的祖先) → local(本地改动) → cloud(云端最新)
+           做字段级三方合并：本地相对 base 有改动 → 用本地；本地没动 → 用云端。 */
+  function same(a,b){return JSON.stringify(a)===JSON.stringify(b);}
+  /* 单字段合并：本地改过就用本地，没改过就用云端 */
+  function mergeField(l,b,c){
+    if(c===undefined||c===null)return clone(l);
+    if(b===undefined||b===null)return clone(l);
+    if(same(l,b))return clone(c);
+    return clone(l);
+  }
+  /* 数组合并（按 keyFn 去重），支持本地删除云端已有记录 */
+  function mergeList(cloud,local,base,keyFn){
+    var res=[],map={};
+    (cloud||[]).forEach(function(x){var c=clone(x);map[keyFn(c)]=c;res.push(c);});
+    /* 本地删掉的（base 有、local 无）→ 云端也删 */
+    (base||[]).forEach(function(b){
+      var k=keyFn(b);
+      if(!(local||[]).some(function(l){return keyFn(l)===k;})){
+        var i=res.findIndex(function(x){return keyFn(x)===k;});
+        if(i>=0)res.splice(i,1);
+      }
+    });
+    (local||[]).forEach(function(l){
+      var k=keyFn(l);
+      var b=(base||[]).filter(function(x){return keyFn(x)===k;})[0];
+      var c=map[k];
+      if(!c){var n=clone(l);res.push(n);map[k]=n;return;}   /* 云端没有 → 本地新增 */
+      var merged=clone(c);
+      Object.keys(l).forEach(function(f){merged[f]=mergeField(l[f],b?b[f]:undefined,c[f]);});
+      Object.keys(c).forEach(function(f){if(!(f in merged))merged[f]=clone(c[f]);});
+      var i=res.findIndex(function(x){return keyFn(x)===k;});
+      if(i>=0)res[i]=merged;else res.push(merged);
+      map[k]=merged;
+    });
+    return res;
+  }
+  function mergeQueues(cloud,local,base){
+    var res={},keys={};
+    [cloud,local,base].forEach(function(o){Object.keys(o||{}).forEach(function(k){keys[k]=1;});});
+    Object.keys(keys).forEach(function(k){
+      var l=(local||{})[k],c=(cloud||{})[k],b=(base||{})[k];
+      if(!l){if(c)res[k]=clone(c);return;}          /* 本地删了 → 用云端 */
+      if(!c){res[k]=clone(l);return;}               /* 云端没有 → 本地 */
+      if(b&&same(l,b)){res[k]=clone(c);return;}     /* 本地没动 → 云端 */
+      res[k]=clone(l);
+    });
+    return res;
+  }
+  function mergeSettings(cloud,local,base){
+    var res={},keys={};
+    [cloud,local,base].forEach(function(o){Object.keys(o||{}).forEach(function(k){keys[k]=1;});});
+    Object.keys(keys).forEach(function(k){
+      var l=(local||{})[k],c=(cloud||{})[k],b=(base||{})[k];
+      if(k==='lottery'){
+        var merged=mergeField(l,b,c)||clone(l)||{};
+        merged.prizes=mergeList((c&&c.prizes)||[],(l&&l.prizes)||[],(b&&b.prizes)||[],function(x){return x.id||x.name;});
+        res.lottery=merged;return;
+      }
+      res[k]=mergeField(l,b,c);
+    });
+    return res;
+  }
+  function mergeDB(cloud,local,base){
+    var b=base||{};
+    return {
+      members:mergeList(cloud.members,local.members,b.members,function(x){return x.phone;}),
+      orders:mergeList(cloud.orders,local.orders,b.orders,function(x){return x.id;}),
+      ledger:mergeList(cloud.ledger,local.ledger,b.ledger,function(x){return x.id;}),
+      checkins:mergeList(cloud.checkins,local.checkins,b.checkins,function(x){return x.id;}),
+      wins:mergeList(cloud.wins,local.wins,b.wins,function(x){return x.id;}),
+      queues:mergeQueues(cloud.queues,local.queues,b.queues),
+      settings:mergeSettings(cloud.settings,local.settings,b.settings)
+    };
+  }
+
+  /* 串行写队列：三方合并后再写云端，冲突自动重试
+     关键：local 快照与 base 快照必须在「调用 save() 的那一刻」同步抓取，
+     否则轮询 load() 在中途把 DB 换掉，待写入的本地改动会丢。 */
   var writeQueue=Promise.resolve();
   function save(){
-    var snapshot=JSON.stringify(DB);
+    var localSnap=JSON.stringify(DB);       /* 本地此刻的状态（含刚改的内容） */
+    var baseSnap=null;
+    try{var bc=localStorage.getItem(CACHE);if(bc)baseSnap=JSON.parse(bc);}catch(e){}
     writeQueue=writeQueue.then(async function(){
       for(var i=0;i<4;i++){
         try{
           var cur=await cloudRead();
-          var res=await cloudWrite(b64enc(snapshot),cur.sha);
+          var remote=cur.data?normalize(cur.data):normalize({});
+          var base=baseSnap||remote;
+          var local=normalize(JSON.parse(localSnap));
+          var merged=mergeDB(remote,local,base);
+          var payload=JSON.stringify(merged);
+          var res=await cloudWrite(b64enc(payload),cur.sha);
           SHA=res.sha||SHA;
-          try{localStorage.setItem(CACHE,snapshot);}catch(e){}
+          DB=normalize(JSON.parse(payload));
+          try{localStorage.setItem(CACHE,payload);}catch(e){}
           return true;
         }catch(e){
           if(i===3) throw e;
@@ -308,6 +397,7 @@
     return 'XY|'+phone+'|'+encodeURIComponent(nm||'球友')+'|'+Date.now();
   }
   /* 解析扫码内容：容错——纯手机号、带前缀、URL 里带参数、含空格都能认出来 */
+  function safeDecode(s){try{return decodeURIComponent(s);}catch(e){return s;}}
   function parseScan(text){
     if(!text)return {err:'扫码内容为空'};
     var s=String(text).trim();
@@ -315,12 +405,12 @@
     if(s.indexOf('XY|')===0){
       var parts=s.split('|');
       if(parts[1]&&/^1\d{10}$/.test(parts[1])){
-        return {phone:parts[1],name:parts[2]?decodeURIComponent(parts[2]):'',ts:+parts[3]||0};
+        return {phone:parts[1],name:parts[2]?safeDecode(parts[2]):'',ts:+parts[3]||0};
       }
     }
     /* 2) URL 形式 ?phone=xxx */
     var mm=s.match(/[?&]phone=([^&]+)/);
-    if(mm){var p=decodeURIComponent(mm[1]);if(/^1\d{10}$/.test(p))return {phone:p,name:'',ts:0};}
+    if(mm){var p=safeDecode(mm[1]);if(/^1\d{10}$/.test(p))return {phone:p,name:'',ts:0};}
     /* 3) 纯手机号 */
     var d=s.replace(/\D/g,'');
     if(/^1\d{10}$/.test(d))return {phone:d,name:'',ts:0};
@@ -329,14 +419,19 @@
       var hit=DB.members.find(function(m){return m.phone.slice(-4)===d;});
       if(hit)return {phone:hit.phone,name:hit.name,ts:0};
     }
+    /* 5) 兜底：从任意文本里抠出 11 位手机号（防止二维码被别的 App 改包装） */
+    var any=s.match(/1\d{10}/);
+    if(any)return {phone:any[0],name:'',ts:0};
     return {err:'这不是星羿球友码'};
   }
-  /* 扫到码之后：返回该会员的检录预览信息（不写数据，馆主确认后再执行） */
+  /* 扫到码之后：返回该会员的检录预览信息（不写数据，馆主确认后再执行）
+     若本地缓存里没有这个人（球友刚注册、馆主端还没刷新云端），返回 needReg=true + 解析出的手机号/名字，
+     馆主端可以据此「立即建档」或先刷新云端再试。 */
   function scanMember(text){
     var r=parseScan(text);
     if(r.err)return r;
     var m=getM(r.phone);
-    if(!m)return {err:'未找到该球友档案，请让他先建档'};
+    if(!m)return {err:'未找到该球友档案，请让他先建档',phone:r.phone,name:r.name||'',needReg:true,issuedAt:r.ts||0};
     var pend=DB.orders.filter(function(o){return o.phone===m.phone&&o.status==='pending';});
     return {
       phone:m.phone,name:m.name,points:m.points||0,sessions:m.sessions||0,
