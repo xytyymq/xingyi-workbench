@@ -98,8 +98,8 @@ function oDash(){
     '<div class="stat orange" onclick="otab(\'prize\')" style="cursor:pointer"><div class="lbl">待兑奖</div><div class="big num" style="font-size:22px">'+toRedeem+'</div><div class="mini" style="color:#FFE0D2;margin-top:4px">点进去兑奖 ›</div></div>'+
     '<div class="card tight" style="margin:0"><div class="lbl">球友待用抽奖机会</div><div class="big num" style="font-size:22px;margin-top:4px">'+drawCount()+'</div></div>'+
   '</div>'+
-  (pend?'<div class="card" style="margin-top:12px"><div class="row" style="margin-bottom:6px"><div style="font-weight:700">待处理登记</div><span class="tag pend">'+pend+'笔</span></div>'+
-    pendingList.map(function(o){var mm=S.getM(o.phone);var lab=o.type==='single'?'单次':o.type==='card'?'次卡':'兑换';var pay=o.payMode==='wallet'?' · <span style="color:var(--lime)">红包抵扣</span>':'';return '<div class="list-item"><div class="row"><div><div class="t1">'+esc(mm?mm.name:o.phone.slice(-4))+' · '+lab+pay+'</div><div class="t2">'+S.fmt(o.ts)+'</div></div><button class="btn sm" onclick="quickVerify(\''+o.id+'\')">核销</button></div></div>';}).join('')+
+  (pend?'<div class="card" style="margin-top:12px"><div class="row" style="margin-bottom:6px"><div style="font-weight:700">待确认收款</div><span class="tag pend">'+pend+'笔</span></div>'+
+    pendingList.map(function(o){var mm=S.getM(o.phone);var lab=o.type==='single'?'单次':o.type==='card'?'次卡':'兑换';var pay=o.payMode==='wallet'?' · <span style="color:var(--lime)">红包抵扣</span>':'';return '<div class="list-item"><div class="row"><div><div class="t1">'+esc(mm?mm.name:o.phone.slice(-4))+' · '+lab+pay+'</div><div class="t2">'+S.fmt(o.ts)+' · ¥'+(+o.amount||0)+'</div></div><button class="btn sm" onclick="quickVerify(\''+o.id+'\')">已收款·核销</button></div></div>';}).join('')+
     '<button class="link" style="display:block;text-align:center;margin-top:10px" onclick="otab(\'checkin\')">查看全部 →</button></div>':'')+
   '<div class="card" style="margin-top:12px"><div class="muted">所有数据存在仓库云端，球友端与你实时共享。收款码、价格、积分规则在「设置」里改。</div></div>';
 }
@@ -199,11 +199,13 @@ function scanConfirmCard(){
       '<div class="stat"><div class="lbl">次卡</div><div class="big num">'+r.sessions+'</div></div>'+
     '</div>'+
     (pend.length?
-      '<div class="hint" style="margin-top:12px">该球友有 '+pend.length+' 笔待核销付款，直接核销即可</div>'+
+      '<div class="hint" style="margin-top:12px">该球友有 '+pend.length+' 笔待确认收款登记，确认已收到钱后点「已收款·核销」即可</div>'+
       pend.map(function(o){
         var lab=o.type==='single'?'单次打球':o.type==='card'?'次卡':'积分兑换';
         return '<div class="list-item"><div class="row"><div><div class="t1">'+lab+'</div><div class="t2">¥'+o.amount+(o.payMode==='wallet'?' · 红包抵扣':'')+'</div></div>'+
-          '<button class="btn sm" onclick="quickVerify(\''+o.id+'\')">核销</button></div></div>';
+          '<div style="display:flex;gap:6px;align-items:center">'+
+          '<button class="btn sm ghost" onclick="doVoid(\''+o.id+'\')">作废</button>'+
+          '<button class="btn sm" onclick="quickVerify(\''+o.id+'\')">已收款·核销</button></div></div>';
       }).join('')
       :
       '<div class="seg" style="margin-top:12px">'+
@@ -211,7 +213,7 @@ function scanConfirmCard(){
         '<button class="'+(ckMode==='single'?'on':'')+'" id="segSingle" onclick="setCkMode(\'single\')">单次已付</button>'+
       '</div>'+
       '<button class="btn" onclick="doScanCheckin()">确认检录 · +'+S.DB.settings.ptVisit+'积分</button>'+
-      '<div class="mini" style="margin-top:8px">扣次卡：余额-1并+'+S.DB.settings.ptVisit+'分；单次已付：仅记打球+'+S.DB.settings.ptVisit+'分</div>'
+      '<div class="mini" style="margin-top:8px">扣次卡：余额-1并+'+S.DB.settings.ptVisit+'分；单次已付现金：+'+S.DB.settings.ptVisit+'分并送'+S.grantLottery('single')+'次抽奖</div>'
     )+
     '<button class="btn ghost" style="margin-top:8px" onclick="clearScan()">取消，重新扫码</button>'+
   '</div>';
@@ -231,18 +233,22 @@ function oCheckin(){
   var name=function(p){var m=S.getM(p);return m?m.name:p.slice(-4);};
   return scanConfirmCard()+
     (SCAN_RESULT?'':'<div class="card">'+scanUI()+'</div>')+
-    '<div class="card"><div style="font-weight:700;margin-bottom:8px">待核销登记 <span class="tag pend">'+list.length+'笔</span></div>'+
+'<div class="card"><div style="font-weight:700;margin-bottom:8px">待确认收款 <span class="tag pend">'+list.length+'笔</span></div>'+
+    '<div class="mini" style="margin-bottom:8px">客人提交了付款登记。确认已收到钱 → 点「已收款·核销」，积分/抽奖/次卡才发放；没收到钱 → 点「作废」。</div>'+
     (list.length?list.map(function(o){
       var lab=o.type==='single'?'单次打球':o.type==='card'?'次卡 买'+S.DB.settings.cardBuy+'送'+S.DB.settings.cardGift:'积分兑换1次';
       var payTag=o.payMode==='wallet'?'<span class="tag lime">红包抵扣 ¥'+o.amount+'</span>':(o.amount?'<span class="tag g">现金 ¥'+o.amount+'</span>':'');
-      return '<div class="list-item"><div class="row"><div><div class="t1">'+esc(name(o.phone))+' · '+lab+'</div><div class="t2">'+S.fmt(o.ts)+' '+(o.amount?(''):'积分兑换')+'</div></div>'+payTag+'<button class="btn sm" onclick="quickVerify(\''+o.id+'\')">核销</button></div></div>';
-    }).join(''):'<div class="empty">没有待核销的登记</div>')+
-    '</div>'+
+      return '<div class="list-item"><div class="row"><div><div class="t1">'+esc(name(o.phone))+' · '+lab+'</div><div class="t2">'+S.fmt(o.ts)+'</div></div>'+
+        '<div style="display:flex;gap:6px;align-items:center">'+payTag+
+        '<button class="btn sm ghost" onclick="doVoid(\''+o.id+'\')">作废</button>'+
+        '<button class="btn sm" onclick="quickVerify(\''+o.id+'\')">已收款·核销</button></div></div>';
+    }).join(''):'<div class="empty">没有待确认收款的登记</div>')+
+  '</div>'+
     '<div class="card"><div style="font-weight:700;margin-bottom:10px">手动检录（备用）</div>'+
     '<div class="field"><label>手机号（后4位也可搜）</label><input id="ckPhone" inputmode="numeric" placeholder="输入手机号"></div>'+
     '<div class="seg"><button class="'+(ckMode==='card'?'on':'')+'" id="segCard2" onclick="setCkMode(\'card\')">扣次卡</button><button class="'+(ckMode==='single'?'on':'')+'" id="segSingle2" onclick="setCkMode(\'single\')">单次已付</button></div>'+
     '<button class="btn ghost" onclick="doCheckin()">确认打球 · +'+S.DB.settings.ptVisit+'积分</button>'+
-    '<div class="mini" style="margin-top:10px">扣次卡：余额-1并+'+S.DB.settings.ptVisit+'分；单次已付：仅记打球+'+S.DB.settings.ptVisit+'分</div>'+
+    '<div class="mini" style="margin-top:10px">扣次卡：余额-1并+'+S.DB.settings.ptVisit+'分；单次已付现金：+'+S.DB.settings.ptVisit+'分并送'+S.grantLottery('single')+'次抽奖（钱已到手才用这个）</div>'+
   '</div>'+
     '<div class="card"><div style="font-weight:700;margin-bottom:6px">今日打球记录</div>'+
     (function(){var l=S.DB.checkins.filter(function(x){return x.date===S.today();});return l.length?l.map(function(x){return '<div class="list-item"><div class="row"><div><div class="t1">'+esc((S.getM(x.phone)||{}).name||x.phone.slice(-4))+'</div><div class="t2">'+S.fmt(x.ts)+'</div></div><span class="tag '+(x.mode==='card'?'lime':'g')+'">'+(x.mode==='card'?'扣次卡':x.mode==='redeem'?'兑换':'单次')+(x.src==='scan'?' · 扫码':'')+'</span></div></div>';}).join(''):'<div class="empty">今天还没人打球</div>';})()+
@@ -255,14 +261,34 @@ function setCkMode(m){
 }
 function quickVerify(id){
   var o=S.DB.orders.find(function(x){return x.id===id;});
-  var isWallet=o&&o.payMode==='wallet';
+  if(!o){toast('订单不存在');return;}
+  var mm=S.getM(o.phone);
+  var isWallet=o.payMode==='wallet';
+  var lab=o.type==='single'?'单次打球 ¥'+o.amount:o.type==='card'?'次卡 ¥'+o.amount:'积分兑换1次';
+  var extra='';
+  if(o.type==='single')extra='核销后：积分+'+S.DB.settings.ptVisit+'，抽奖机会+'+S.grantLottery('single')+'次';
+  else if(o.type==='card')extra='核销后：次卡+'+S.DB.settings.cardBuy+'+'+S.DB.settings.cardGift+'次，抽奖机会+'+S.grantLottery('card')+'次，送魔女酒水1份';
+  /* 关键：核销 = 确认已经收到钱。没收到钱不要点核销，宁可作废。 */
+  if(!conf('确认已收到 '+ (mm?mm.name:o.phone.slice(-4)) +' 的'+lab+'？\n\n'+extra+
+    (isWallet?'\n\n将从红包余额扣 ¥'+o.amount:'')+
+    '\n\n（没收到钱请点"作废"，不要核销）')){return;}
   if(!S.confirmOrder(id)){toast('已核销过或会员不存在');return;}
   var m=o?S.getM(o.phone):null;
   persist(function(){
-    if(isWallet){toast('已核销 · 红包抵扣¥'+(o.amount||0)+(m&&m.wallet<0?'（余额不足，已记欠款 ¥'+(-m.wallet)+'）':' · 余额¥'+m.wallet));}
-    else toast('已核销');
+    var g=S.grantLottery(o.type);
+    if(isWallet){toast('已核销 · 红包抵扣¥'+(o.amount||0)+(m&&m.wallet<0?'（余额不足，已记欠款 ¥'+(-m.wallet)+'）':' · 余额¥'+m.wallet)+(g?' · 抽奖机会+'+g:''));}
+    else toast('已核销 · 积分+'+(o.type==='single'?S.DB.settings.ptVisit:0)+(g?' · 抽奖机会+'+g:''));
     render();
   });
+}
+/* 作废未收款登记：客人提交了登记但没付款/重复提交，馆主收到钱之前先清理 */
+function doVoid(id){
+  var o=S.DB.orders.find(function(x){return x.id===id;});
+  if(!o){toast('订单不存在');return;}
+  var mm=S.getM(o.phone);
+  if(!conf('作废 '+(mm?mm.name:o.phone.slice(-4))+' 的这笔 ¥'+(+o.amount||0)+' 登记？\n\n作废 = 这单没收到钱，不发放任何积分/抽奖/次卡。'))return;
+  if(!S.voidOrder(id)){toast('状态不对，无法作废');return;}
+  persist(function(){toast('已作废该登记');render();});
 }
 function doCheckin(){
   var p=document.getElementById('ckPhone').value.trim();
