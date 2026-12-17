@@ -17,7 +17,7 @@
       "points": 10,
       "sessions": 0,
       "visits": 1,
-      "lottery": 51,
+      "lottery": 1,
       "wallet": 0,
       "joinDate": "2026-12-17",
       "referredBy": ""
@@ -91,6 +91,14 @@
     }
   ],
   "ledger": [
+    {
+      "id": "fix_lot_19379252936_1797505381395",
+      "phone": "19379252936",
+      "type": "lottery_fix",
+      "delta": 0,
+      "note": "收回未核销登记白送的 50 次抽奖机会（改为核销收款后发放）",
+      "ts": 1797505381395
+    },
     {
       "id": "fix_void_mxrfjq31f981",
       "phone": "19379252936",
