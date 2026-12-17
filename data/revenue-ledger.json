@@ -1090,5 +1090,19 @@
     "amount": "50",
     "type": "穿线",
     "collector": "王双双"
+  },
+  {
+    "date": "2026-12-17",
+    "name": "场地费",
+    "amount": "104",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-12-17",
+    "name": "bg65",
+    "amount": "50",
+    "type": "穿线",
+    "collector": "王双双"
   }
 ]
