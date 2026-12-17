@@ -154,6 +154,8 @@
       DB.checkins.unshift({id:uid(),phone:o.phone,date:today(),mode:'redeem',ts:Date.now()});
       ledger(o.phone,'redeem_ok',0,'积分兑换打球已到账');
     }
+    /* 核销（确认收到钱）才发抽奖次数 —— 提交登记时一律不发，防止不付款白嫖 */
+    grantLotteryOn(id);
     /* 核销订单后：该订单关联的中奖从 pending 转 confirmed 并入账 */
     DB.wins.forEach(function(w){
       if(w.orderId===id&&w.status==='pending'){
@@ -172,6 +174,11 @@
     var m=getM(p);if(!m)return '找不到该会员，请先建档';
     if(mode==='card'){if(m.sessions<=0)return '次卡次数不足';m.sessions--;ledger(p,'use',-1,'打球扣次');}
     m.visits++;m.points+=DB.settings.ptVisit;ledger(p,'visit',DB.settings.ptVisit,'打球1次');
+    /* 馆主手动确认「单次已付现金」= 钱已收到，同样发抽奖机会（次卡扣次不发，次卡付费时已发过） */
+    if(mode==='single'){
+      var n=grantLottery('single');
+      if(n>0){m.lottery=(m.lottery||0)+n;ledger(p,'lottery_gift',0,'确认收款 · 得'+n+'次抽奖');}
+    }
     DB.checkins.unshift({id:uid(),phone:p,date:today(),mode:mode,src:source||'manual',ts:Date.now()});
     return '';
   }
@@ -194,11 +201,45 @@
   }
 
   /* ---------- 抽奖逻辑 ---------- */
-  /* 下单即发抽奖次数：single +N，card +M；兑换不发。支付方式不影响抽奖次数（老板定：抵扣照常送） */
+  /* 抽奖次数来源：只在【馆主核销（确认收到钱）】时发放，不在提交登记时发。
+     下单登记 = 客人声明"我要付款"，核销 = 馆主确认"钱到了"。二者必须分开，
+     否则客人不付款也能白嫖抽奖次数（历史 bug：连点5次提交登记白嫖50次）。 */
   function grantLottery(type){
     var cfg=DB.settings.lottery;
     var n=type==='single'?(cfg.chancesSingle||0):type==='card'?(cfg.chancesCard||0):0;
     return n;
+  }
+  /* 核销时发放抽奖次数（幂等：靠订单 lotteryGranted 标记 + status 拦截双保险） */
+  function grantLotteryOn(orderId){
+    var o=DB.orders.find(function(x){return x.id===orderId;});if(!o)return 0;
+    if(o.lotteryGranted)return 0;
+    var m=getM(o.phone);if(!m)return 0;
+    var n=grantLottery(o.type);
+    if(n>0){
+      m.lottery=(m.lottery||0)+n;
+      o.lotteryGranted=n;
+      ledger(o.phone,'lottery_gift',0,'核销收款 · 得'+n+'次抽奖');
+    }else{
+      o.lotteryGranted=0;
+    }
+    return n;
+  }
+  /* 该用户是否已有待核销登记（同类型）——防止连点提交刷单 */
+  function hasPending(phone,type){
+    return DB.orders.some(function(o){return o.phone===phone&&o.status==='pending'&&(!type||o.type===type);});
+  }
+  /* 已核销（钱已收到）的订单，抽奖必须绑定其中一笔 */
+  function latestPaidOrder(phone){
+    var list=DB.orders.filter(function(o){return o.phone===phone&&o.status==='confirmed';});
+    return list.length?list[0]:null;
+  }
+  /* 作废未核销登记（客人没付款/重复提交/误点），不发放任何权益 */
+  function voidOrder(id){
+    var o=DB.orders.find(function(x){return x.id===id;});if(!o)return false;
+    if(o.status!=='pending')return false;
+    o.status='void';o.voidedAt=Date.now();
+    ledger(o.phone,'void',0,'登记作废（未收到款）');
+    return true;
   }
   /* 加权随机：按 prob 权重，库存<=0 的奖品不参与；未中奖则 thanks */
   function pickPrize(){
@@ -215,16 +256,18 @@
     }
     return null; /* thanks */
   }
-  /* 抽奖：消耗1次机会，返回结果。orderId 绑定本笔订单，用于核销后中奖生效 */
+  /* 抽奖：消耗1次机会，返回结果。必须绑定一笔【已核销=钱已收到】的订单。
+     传入 orderId 优先；无效则自动取最近一笔已核销订单。找不到已核销订单 → 拒绝抽奖。 */
   function draw(phone,orderId){
     var m=getM(phone);if(!m)return {err:'请先建档'};
-    if(!(m.lottery>0))return {err:'没有抽奖机会，先扫码付款登记'};
+    if(!(m.lottery>0))return {err:'还没有抽奖机会：付款后由馆主核销收款才会发放'};
+    var ord=orderId?DB.orders.find(function(o){return o.id===orderId&&o.status==='confirmed';}):null;
+    if(!ord)ord=latestPaidOrder(phone);
+    if(!ord)return {err:'还没有已核销的付款记录，请先付款并等馆主确认收款'};
     m.lottery--;
     var prize=pickPrize();
-    /* bug修复：若绑定订单已核销（先付款核销、后抽奖），中奖直接生效，不再卡在 pending */
-    var ord=orderId?DB.orders.find(function(o){return o.id===orderId;}):null;
-    var paid=ord&&ord.status==='confirmed';
-    var win={id:uid(),phone:phone,orderId:orderId||'',status:paid?'confirmed':'pending',ts:Date.now()};
+    var paid=true;
+    var win={id:uid(),phone:phone,orderId:ord.id,status:paid?'confirmed':'pending',ts:Date.now()};
     if(prize){
       if(prize.stock!==undefined&&prize.stock>0)prize.stock--;
       win.prizeId=prize.id;win.prizeName=prize.name;win.kind=prize.kind;
@@ -306,7 +349,9 @@
     load:load,save:save,clone:clone,uid:uid,today:today,fmt:fmt,normalize:normalize,
     getM:getM,upM:upM,ledger:ledger,giveInvite:giveInvite,confirmOrder:confirmOrder,checkin:checkin,
     availableWallet:availableWallet,canWalletOrder:canWalletOrder,
-    grantLottery:grantLottery,draw:draw,redeemWin:redeemWin,myWins:myWins,pendingWins:pendingWins,
+    grantLottery:grantLottery,grantLotteryOn:grantLotteryOn,hasPending:hasPending,
+    latestPaidOrder:latestPaidOrder,voidOrder:voidOrder,
+    draw:draw,redeemWin:redeemWin,myWins:myWins,pendingWins:pendingWins,
     memberCode:memberCode,parseScan:parseScan,scanMember:scanMember,
     isCloud:function(){return !!SHA;}
   };
