@@ -68,6 +68,21 @@ function needIdentity(){
       '<p class="mini" style="text-align:center;margin-top:10px">手机号是你查积分的唯一凭证，请记牢</p>'+
     '</div></div>',true);
 }
+/* 本机记住自己的档案（防止云端被覆盖后身份丢失） */
+function saveSelf(phone,name){
+  try{localStorage.setItem('xy_guests_self',JSON.stringify({phone:phone,name:name||'球友',ts:Date.now()}));}catch(e){}
+}
+function loadSelf(){
+  try{return JSON.parse(localStorage.getItem('xy_guests_self')||'null');}catch(e){return null;}
+}
+/* 云端没有我的档案了 → 用本机记录自动补回（自愈，不会让客人看到"欢迎来星羿"登录页） */
+function selfHeal(){
+  var self=loadSelf();
+  if(!self||!self.phone)return false;
+  if(S.getM(self.phone))return false;
+  S.upM(self.phone,self.name||'球友');
+  return true;
+}
 function doRegister(){
   var p=document.getElementById('inPhone').value.trim();
   var n=document.getElementById('inName').value.trim();
@@ -75,6 +90,7 @@ function doRegister(){
   if(!/^1\d{10}$/.test(p)){toast('请输入正确的11位手机号');return;}
   CUR=p;localStorage.setItem('xy_guests_cur',p);
   S.upM(p,n||'球友',ref);
+  saveSelf(p,n||'球友');
   persist(function(){toast('已建档，欢迎！');render();});
 }
 function switchUser(){if(conf('切换球友身份？记录不会丢失。')){CUR='';localStorage.removeItem('xy_guests_cur');render();}}
@@ -86,6 +102,10 @@ function persist(cb){
 
 function render(){
   var m=CUR&&S.getM(CUR);
+  if(!m){
+    /* 云端数据里没有我的档案 → 尝试用本机记录自愈，别把客人踢回登录页 */
+    if(selfHeal())m=S.getM(CUR);
+  }
   if(!m){needIdentity();return;}
   if(TAB==='home'){renderHome(m);return;}
   var body='';
@@ -169,6 +189,10 @@ function startCodeWatch(){
   var seen=S.DB.checkins.filter(function(x){return x.phone===CUR;}).length;
   CODE_TIMER=setInterval(function(){
     S.load().then(function(){
+      /* 云端覆盖导致我的档案消失 → 立即自愈并写回，避免馆主扫到"未建档" */
+      if(selfHeal()){
+        S.save().then(function(){}).catch(function(){});
+      }
       var list=S.DB.checkins.filter(function(x){return x.phone===CUR;});
       if(list.length>seen){
         seen=list.length;
@@ -417,6 +441,7 @@ function startLuckyWatch(){
     if(spinning)return;
     var before=S.getM(CUR)?((S.getM(CUR).lottery||0)+'|'+(S.getM(CUR).points||0)+'|'+(S.getM(CUR).wallet||0)):'';
     S.load().then(function(){
+      if(selfHeal()){S.save().then(function(){}).catch(function(){});}
       var mm=S.getM(CUR);if(!mm)return;
       var after=((mm.lottery||0)+'|'+(mm.points||0)+'|'+(mm.wallet||0));
       if(before&&after!==before){
@@ -429,7 +454,19 @@ function startLuckyWatch(){
 }
 function stopLuckyWatch(){if(LUCKY_TIMER){clearInterval(LUCKY_TIMER);LUCKY_TIMER=null;}}
 
-S.load().then(function(){render();});
+/* 启动：先拉云端，再自愈档案（有档案就写回云端，确保馆主端能扫到） */
+S.load().then(function(){
+  var healed=selfHeal();
+  if(healed){
+    /* 自愈出来的档案要写回云端，否则馆主端扫到还是"未建档" */
+    S.save().then(function(){}).catch(function(){});
+  }else{
+    /* 档案在，但本机没记住 → 记住它 */
+    var m=S.getM(CUR);
+    if(m)saveSelf(CUR,m.name);
+  }
+  render();
+});
 </script>
 </body>
 </html>
