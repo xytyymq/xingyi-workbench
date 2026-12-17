@@ -43,7 +43,7 @@ function render(){
   if(OTAB==='queue')body=oQueue();
   if(OTAB==='setting')body=oSetting();
   var cloud=S.isCloud()?'<span class="cloudflag on"><i></i>云端已同步</span>':'<span class="cloudflag off"><i></i>本机缓存</span>';
-  frame('<div class="wrap" style="padding-top:12px"><div class="row" style="margin-bottom:10px"><div class="mini">数据实时存云端 · 多设备共享</div>'+cloud+'</div>'+nav+body+'</div>');
+  frame('<div class="wrap" style="padding-top:12px"><div class="row" style="margin-bottom:10px"><div class="mini">数据实时存云端 · 多设备共享</div>'+cloud+'<button class="link" onclick="refreshNow()" style="margin-left:auto">刷新</button></div>'+nav+body+'</div>');
 }
 function otab(k){
   if(OTAB!=='checkin'&&k!=='checkin'){stopScan();SCAN_RESULT=null;}
@@ -79,11 +79,11 @@ function oDash(){
   var toRedeem=S.pendingWins().length;
   var pendingList=S.DB.orders.filter(function(x){return x.status==='pending';}).slice(0,5);
   return '<div class="grid2">'+
-    '<div class="stat orange"><div class="lbl">待检录/核销</div><div class="big num">'+pend+'</div></div>'+
+    '<div class="stat orange"><div class="lbl">待检录/核销</div><div class="big num" id="pendBadge">'+pend+'</div></div>'+
     '<div class="stat lime"><div class="lbl">今日打球</div><div class="big num">'+todayIn+' <span style="font-size:14px">人次</span></div></div>'+
   '</div>'+
   '<div class="grid2" style="margin-top:12px">'+
-    '<div class="card tight" style="margin:0"><div class="lbl">会员总数</div><div class="big num" style="font-size:24px;margin-top:4px">'+mCount+'</div></div>'+
+    '<div class="card tight" style="margin:0"><div class="lbl">会员总数</div><div class="big num" id="memberCount" style="font-size:24px;margin-top:4px">'+mCount+'</div></div>'+
     '<div class="card tight" style="margin:0"><div class="lbl">今日接龙</div><div class="big num" style="font-size:24px;margin-top:4px">'+qn+' <span style="font-size:12px">人</span></div></div>'+
   '</div>'+
   '<div class="grid2" style="margin-top:12px">'+
@@ -178,15 +178,47 @@ function loopScan(){
 }
 function handleScan(text){
   var r=S.scanMember(text);
-  if(r.err){toast(r.err);SCAN.last='';SCAN.lastTs=0;return;}
+  if(r.err){
+    /* 档案不在本地缓存里 → 可能是球友刚注册、馆主端还没拉到云端最新数据。
+       先强制拉一次云端再判断，避免把「已建档」误判成「未建档」。 */
+    if(r.needReg){
+      S.load().then(function(){
+        var r2=S.scanMember(text);
+        if(r2.err){SCAN_RESULT={phone:r.phone,name:r.name||'',needReg:true,pending:[]};stopScan();render();toast('云端也没有该档案，可直接为 TA 建档');}
+        else{SCAN_RESULT=r2;stopScan();render();toast('已识别：'+r2.name);}
+      }).catch(function(){toast('云端同步失败，请手动输入');});
+      return;
+    }
+    toast(r.err);SCAN.last='';SCAN.lastTs=0;return;
+  }
   SCAN_RESULT=r;
   stopScan();
   render();
   toast('已识别：'+r.name);
 }
+/* 扫到码但云端也没档案 → 一键为 TA 建档并继续检录 */
+function regAndCheckin(){
+  var r=SCAN_RESULT;if(!r||!r.phone)return;
+  if(!/^1\d{10}$/.test(r.phone)){toast('码里没有有效手机号');return;}
+  S.upM(r.phone,r.name||'球友');
+  var r2=S.scanMember('XY|'+r.phone+'|'+(r.name||'球友')+'|'+Date.now());
+  SCAN_RESULT=r2.err?{phone:r.phone,name:r.name||'球友',needReg:true,pending:[]}:r2;
+  persist(function(){render();toast('已为 '+r2.name+' 建档');});
+}
 /* 扫码后的确认卡 */
 function scanConfirmCard(){
   var r=SCAN_RESULT;if(!r)return '';
+  /* 兜底：码扫到了人，但云端档案还没有 → 提供一键建档 */
+  if(r.needReg){
+    return '<div class="card" style="border:2px solid var(--orange)">'+
+      '<div class="row" style="margin-bottom:8px"><div><div style="font-weight:800;font-size:17px">'+esc(r.name||'新球友')+'</div>'+
+      '<div class="muted">'+(r.phone?r.phone.slice(0,3)+'****'+r.phone.slice(-4):'未识别到手机号')+'</div></div>'+
+      '<span class="tag pend">尚未建档</span></div>'+
+      '<div class="hint" style="background:#FFF3E6;color:#B35A00">球友已在客户端登录，但云端还没有他的档案（可能刚注册还没同步）。你可以直接为 TA 建档，或让他重开一次页面。</div>'+
+      (r.phone?'<button class="btn" style="margin-top:12px" onclick="regAndCheckin()">为 TA 建档并继续</button>':'')+
+      '<button class="btn ghost" style="margin-top:8px" onclick="clearScan()">取消，重新扫码</button>'+
+    '</div>';
+  }
   var pend=r.pending||[];
   var old=r.issuedAt&&(Date.now()-r.issuedAt>6*3600*1000);
   return '<div class="card" style="border:2px solid var(--lime)">'+
@@ -498,7 +530,29 @@ function importData(input){
   rd.readAsText(f);
 }
 
-S.load().then(function(){render();});
+/* 定期从云端刷新：馆主端页面长时间开着时，球友新注册的档案也能及时出现。
+   不整页重渲染（会打断输入和扫码），只更新数据 + 局部刷新待处理计数。 */
+var SYNC_TIMER=null;
+function startSync(){
+  stopSync();
+  SYNC_TIMER=setInterval(function(){
+    if(SCAN.on)return;            /* 扫码中不打断 */
+    if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+    S.load().then(function(){
+      var pend=S.DB.orders.filter(function(x){return x.status==='pending';}).length;
+      var el=document.getElementById('pendBadge');
+      if(el)el.textContent=pend;
+      var mc=document.getElementById('memberCount');
+      if(mc)mc.textContent=S.DB.members.length;
+    }).catch(function(){});
+  },8000);
+}
+function stopSync(){if(SYNC_TIMER){clearInterval(SYNC_TIMER);SYNC_TIMER=null;}}
+/* 手动刷新按钮 */
+function refreshNow(){
+  S.load().then(function(){render();toast('已刷新云端数据');}).catch(function(){toast('刷新失败，请检查网络');});
+}
+S.load().then(function(){render();startSync();});
 </script>
 </body>
 </html>
