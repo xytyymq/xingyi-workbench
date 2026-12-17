@@ -242,6 +242,7 @@ function submitOrder(){
   S.ledger(CUR,'register',0,'提交登记 · 待馆主确认收款 ¥'+amount+(chances?' · 核销后得'+chances+'次抽奖':''));
   persist(function(){
     toast(mode==='wallet'?'已登记，等馆主核销后从红包扣款':'已登记！等馆主确认收款后，积分与抽奖机会自动到账');
+    payInline=false;
     if(TAB!=='lucky')TAB='pay';
     render();
   });
