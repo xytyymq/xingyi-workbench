@@ -33,7 +33,7 @@
       {id:'g3',name:'羽毛球手胶 1 条',prob:4,stock:30,kind:'goods'},
       {id:'g4',name:'训练球 1 桶',prob:0.3,stock:10,kind:'goods'},
       {id:'g5',name:'球线 1 根（含穿线）',prob:1,stock:10,kind:'goods'},
-      {id:'s6',name:'商家赞助奖',prob:3,stock:20,kind:'sponsor',sponsor:'待填'}
+      {id:'s6',name:'魔女喝喝 · 随机酒水一份',prob:3,stock:20,kind:'sponsor',sponsor:'魔女喝喝'}
     ],
     thanks:70,
     chancesSingle:1,
@@ -144,6 +144,11 @@
       DB.checkins.unshift({id:uid(),phone:o.phone,date:today(),mode:'single',ts:Date.now()});giveInvite(m);
     }else if(o.type==='card'){
       m.sessions+=DB.settings.cardBuy+DB.settings.cardGift;ledger(o.phone,'card',DB.settings.cardBuy+DB.settings.cardGift,'购买次卡');giveInvite(m);
+      /* 充值送魔女喝喝随机酒水一份：每笔次卡订单核销时赠送一张券，走兑奖页发放；防重复核销已被 status 拦截，这里再按订单号去重 */
+      if(!DB.wins.some(function(w){return w.source==='recharge'&&w.rechargeOrder===id;})){
+        DB.wins.unshift({id:uid(),phone:o.phone,orderId:id,rechargeOrder:id,prizeId:'mn_recharge',prizeName:'魔女喝喝 · 随机酒水一份',kind:'sponsor',sponsor:'魔女喝喝',source:'recharge',status:'confirmed',ts:Date.now()});
+        ledger(o.phone,'gift',0,'充值赠送 · 魔女喝喝随机酒水一份');
+      }
     }else if(o.type==='redeem'){
       /* 积分兑换：积分已在 redeem() 时扣除，这里只记一次打球，绝不能再扣次卡（原来双重扣费） */
       DB.checkins.unshift({id:uid(),phone:o.phone,date:today(),mode:'redeem',ts:Date.now()});
