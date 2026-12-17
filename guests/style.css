@@ -49,6 +49,8 @@ a{color:inherit;text-decoration:none}
 .tag.g{background:#EEF2FA;color:var(--sub)}
 .tag.lime{background:var(--lime);color:var(--navy)}
 .qrbox{width:220px;height:220px;margin:6px auto 14px;border-radius:14px;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;background:#FAFBFE;text-align:center;color:var(--sub);font-size:13px;padding:16px}
+.scanbox{text-align:center}
+.scanbox video{max-height:60vh;object-fit:contain}
 .qrbox img{width:100%;height:100%;object-fit:contain}
 .list-item{padding:12px 0;border-bottom:1px solid var(--line)}
 .list-item:last-child{border-bottom:none}
