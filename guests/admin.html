@@ -146,7 +146,8 @@ function oPrize(){
   var done=S.DB.wins.filter(function(w){return w.status==='redeemed'&&w.kind!=='cash';});
   var row=function(w,showBtn){
     var mm=S.getM(w.phone);
-    return '<div class="list-item"><div class="row"><div><div class="t1">'+esc(w.prizeName)+'</div>'+
+    var src=w.source==='recharge'?'<span class="tag lime" style="margin-left:4px">充值赠送</span>':'';
+    return '<div class="list-item"><div class="row"><div><div class="t1">'+esc(w.prizeName)+src+'</div>'+
       '<div class="t2">'+esc(mm?mm.name:w.phone.slice(-4))+' · '+S.fmt(w.ts)+(w.sponsor&&w.sponsor!=='待填'?' · 赞助:'+esc(w.sponsor):'')+'</div></div>'+
       (showBtn?'<button class="btn sm" onclick="doRedeem(\''+w.id+'\')">已发奖</button>':'<span class="tag g">已兑</span>')+'</div></div>';
   };
