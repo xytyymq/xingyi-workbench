@@ -99,7 +99,7 @@ function oDash(){
     '<div class="card tight" style="margin:0"><div class="lbl">球友待用抽奖机会</div><div class="big num" style="font-size:22px;margin-top:4px">'+drawCount()+'</div></div>'+
   '</div>'+
   (pend?'<div class="card" style="margin-top:12px"><div class="row" style="margin-bottom:6px"><div style="font-weight:700">待确认收款</div><span class="tag pend">'+pend+'笔</span></div>'+
-    pendingList.map(function(o){var mm=S.getM(o.phone);var lab=o.type==='single'?'单次':o.type==='card'?'次卡':'兑换';var pay=o.payMode==='wallet'?' · <span style="color:var(--lime)">红包抵扣</span>':'';return '<div class="list-item"><div class="row"><div><div class="t1">'+esc(mm?mm.name:o.phone.slice(-4))+' · '+lab+pay+'</div><div class="t2">'+S.fmt(o.ts)+' · ¥'+(+o.amount||0)+'</div></div><button class="btn sm" onclick="quickVerify(\''+o.id+'\')">已收款·核销</button></div></div>';}).join('')+
+    pendingList.map(function(o){var mm=S.getM(o.phone);var lab=o.type==='single'?'单次':o.type==='card'?'次卡':'兑换';var pay=o.payMode==='wallet'?' · <span style="color:var(--lime)">红包抵扣</span>':'';return '<div class="list-item"><div class="row"><div><div class="t1">'+esc(mm?mm.name:o.phone.slice(-4))+' · '+lab+pay+'</div><div class="t2">'+S.fmt(o.ts)+' · ¥'+(+o.amount||0)+'</div></div><div style="display:flex;gap:6px;align-items:center">'+((o.proof&&o.payMode!=='wallet')?'<button class="btn sm ghost" onclick="showProof(\''+o.id+'\');otab(\'checkin\')">看凭证</button>':'')+'<button class="btn sm" onclick="quickVerify(\''+o.id+'\')">已收款·核销</button></div></div></div>';}).join('')+
     '<button class="link" style="display:block;text-align:center;margin-top:10px" onclick="otab(\'checkin\')">查看全部 →</button></div>':'')+
   '<div class="card" style="margin-top:12px"><div class="muted">所有数据存在仓库云端，球友端与你实时共享。收款码、价格、积分规则在「设置」里改。</div></div>';
 }
@@ -236,9 +236,11 @@ function scanConfirmCard(){
         var lab=o.type==='single'?'单次打球':o.type==='card'?'次卡':'积分兑换';
         return '<div class="list-item"><div class="row"><div><div class="t1">'+lab+'</div><div class="t2">¥'+o.amount+(o.payMode==='wallet'?' · 红包抵扣':'')+'</div></div>'+
           '<div style="display:flex;gap:6px;align-items:center">'+
+          ((o.proof&&o.payMode!=='wallet')?'<button class="btn sm ghost" onclick="showProof(\''+o.id+'\')">看凭证</button>':'')+
           '<button class="btn sm ghost" onclick="doVoid(\''+o.id+'\')">作废</button>'+
           '<button class="btn sm" onclick="quickVerify(\''+o.id+'\')">已收款·核销</button></div></div>';
-      }).join('')
+      }).join('')+
+      '<div id="proofView" style="margin-top:10px"></div>'
       :
       '<div class="seg" style="margin-top:12px">'+
         '<button class="'+(ckMode==='card'?'on':'')+'" id="segCard" onclick="setCkMode(\'card\')">扣次卡</button>'+
@@ -266,15 +268,18 @@ function oCheckin(){
   return scanConfirmCard()+
     (SCAN_RESULT?'':'<div class="card">'+scanUI()+'</div>')+
 '<div class="card"><div style="font-weight:700;margin-bottom:8px">待确认收款 <span class="tag pend">'+list.length+'笔</span></div>'+
-    '<div class="mini" style="margin-bottom:8px">客人提交了付款登记。确认已收到钱 → 点「已收款·核销」，积分/抽奖/次卡才发放；没收到钱 → 点「作废」。</div>'+
+    '<div class="mini" style="margin-bottom:8px">客人提交了付款登记。<b>先点「看凭证」核对付款截图</b>，确认钱到了 → 点「已收款·核销」，积分/抽奖/次卡才发放；没收到钱 → 点「作废」。</div>'+
     (list.length?list.map(function(o){
       var lab=o.type==='single'?'单次打球':o.type==='card'?'次卡 买'+S.DB.settings.cardBuy+'送'+S.DB.settings.cardGift:'积分兑换1次';
       var payTag=o.payMode==='wallet'?'<span class="tag lime">红包抵扣 ¥'+o.amount+'</span>':(o.amount?'<span class="tag g">现金 ¥'+o.amount+'</span>':'');
+      var proofTag=(o.proof&&o.payMode!=='wallet')?'<span class="tag lime">有凭证</span>':'<span class="tag pend">无凭证</span>';
       return '<div class="list-item"><div class="row"><div><div class="t1">'+esc(name(o.phone))+' · '+lab+'</div><div class="t2">'+S.fmt(o.ts)+'</div></div>'+
-        '<div style="display:flex;gap:6px;align-items:center">'+payTag+
+        '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">'+payTag+proofTag+
+        ((o.proof&&o.payMode!=='wallet')?'<button class="btn sm ghost" onclick="showProof(\''+o.id+'\')">看凭证</button>':'')+
         '<button class="btn sm ghost" onclick="doVoid(\''+o.id+'\')">作废</button>'+
         '<button class="btn sm" onclick="quickVerify(\''+o.id+'\')">已收款·核销</button></div></div>';
     }).join(''):'<div class="empty">没有待确认收款的登记</div>')+
+    '<div id="proofView" style="margin-top:12px"></div>'+
   '</div>'+
     '<div class="card"><div style="font-weight:700;margin-bottom:10px">手动检录（备用）</div>'+
     '<div class="field"><label>手机号（后4位也可搜）</label><input id="ckPhone" inputmode="numeric" placeholder="输入手机号"></div>'+
@@ -305,13 +310,30 @@ function quickVerify(id){
     (isWallet?'\n\n将从红包余额扣 ¥'+o.amount:'')+
     '\n\n（没收到钱请点"作废"，不要核销）')){return;}
   if(!S.confirmOrder(id)){toast('已核销过或会员不存在');return;}
-  var m=o?S.getM(o.phone):null;
   persist(function(){
+    var m=S.getM(o.phone);
     var g=S.grantLottery(o.type);
     if(isWallet){toast('已核销 · 红包抵扣¥'+(o.amount||0)+(m&&m.wallet<0?'（余额不足，已记欠款 ¥'+(-m.wallet)+'）':' · 余额¥'+m.wallet)+(g?' · 抽奖机会+'+g:''));}
-    else toast('已核销 · 积分+'+(o.type==='single'?S.DB.settings.ptVisit:0)+(g?' · 抽奖机会+'+g:''));
+    else toast('已核销 · '+(o.type==='single'?'积分+'+S.DB.settings.ptVisit:'')+(g?' · 抽奖机会+'+g:''));
     render();
   });
+}
+/* 查看付款凭证：走代理直读仓库图片，不等 Pages 重建 */
+function showProof(id){
+  var box=document.getElementById('proofView');
+  if(!box)return;
+  box.innerHTML='<div class="mini" style="text-align:center;padding:16px">正在加载凭证…</div>';
+  S.readProof(id).then(function(dataUrl){
+    box.innerHTML=dataUrl
+      ? '<img src="'+dataUrl+'" style="max-width:100%;border-radius:9px;display:block">'
+      : '<div class="mini" style="text-align:center;padding:16px">没有凭证截图（可能是红包抵扣单，或客人没传）</div>';
+  }).catch(function(){
+    box.innerHTML='<div class="mini" style="text-align:center;padding:16px">凭证加载失败，请检查网络</div>';
+  });
+}
+function closeProof(){
+  var box=document.getElementById('proofView');
+  if(box)box.innerHTML='';
 }
 /* 作废未收款登记：客人提交了登记但没付款/重复提交，馆主收到钱之前先清理 */
 function doVoid(id){
@@ -523,7 +545,6 @@ function importData(input){
   rd.onload=function(e){try{var d=JSON.parse(e.target.result);if(!d.members||!d.settings)throw 0;
     if(!conf('导入将覆盖云端全部数据，确定？'))return;
     var fresh=S.normalize(d);
-    localStorage.setItem('xy_guests_import',JSON.stringify(fresh));
     S.DB.members=fresh.members;S.DB.orders=fresh.orders;S.DB.ledger=fresh.ledger;S.DB.checkins=fresh.checkins;S.DB.queues=fresh.queues;S.DB.settings=fresh.settings;S.DB.wins=fresh.wins;
     persist(function(){toast('导入成功并已同步云端');render();});
   }catch(err){toast('文件格式不对');}};
