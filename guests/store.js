@@ -43,7 +43,7 @@
   var SHA='';
   var DB=JSON.parse(JSON.stringify(DEFAULT));
 
-  function clone(o){return JSON.parse(JSON.stringify(o));}
+  function clone(o){return o===undefined?undefined:JSON.parse(JSON.stringify(o));}
   function b64enc(s){return btoa(unescape(encodeURIComponent(s)));}
   function b64dec(s){return decodeURIComponent(escape(atob(String(s).replace(/\s/g,''))));}
   function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
@@ -182,6 +182,7 @@
           var res=await cloudWrite(b64enc(payload),cur.sha);
           SHA=res.sha||SHA;
           DB=normalize(JSON.parse(payload));
+          LOADED=true;
           try{localStorage.setItem(CACHE,payload);}catch(e){}
           return true;
         }catch(e){
@@ -193,13 +194,35 @@
     return writeQueue;
   }
 
+  /* 拉云端：不能整份替换 DB（会打断馆主填表单、丢掉未提交的本地改动），
+     同样走三方合并：本地相对 base 改过的字段保留，没改过的用云端。
+     注意：开头【不能】用缓存重置 DB —— 那会抹掉本地刚改还没提交的内容。 */
+  var LOADED=false;
   async function load(){
-    try{var c=localStorage.getItem(CACHE);if(c)DB=normalize(JSON.parse(c));}catch(e){}
+    var cached=null;
+    try{var c=localStorage.getItem(CACHE);if(c)cached=normalize(JSON.parse(c));}catch(e){}
     try{
       var cur=await cloudRead();
-      if(cur.data){DB=normalize(cur.data);SHA=cur.sha;try{localStorage.setItem(CACHE,JSON.stringify(DB));}catch(e){}}
+      if(cur.data){
+        var remote=normalize(cur.data);
+        if(!LOADED){
+          DB=remote;                       /* 首次加载：直接采用云端，别用空本地去 merge */
+          LOADED=true;
+        }else{
+          var base=cached||remote;
+          var local=clone(DB);
+          DB=normalize(mergeDB(remote,local,base));
+        }
+        SHA=cur.sha;
+        try{localStorage.setItem(CACHE,JSON.stringify(DB));}catch(e){}
+        return true;
+      }
+      if(cached){DB=cached;LOADED=true;}
       return true;
-    }catch(e){return false;} /* 离线时用本地缓存 */
+    }catch(e){
+      if(cached){DB=cached;LOADED=true;}     /* 离线兜底：用本地缓存 */
+      return false;
+    }
   }
 
   /* ---------- 纯账本逻辑 ---------- */
@@ -208,7 +231,8 @@
     var m=getM(p);
     if(!m){m={phone:p,name:name||'球友',points:0,sessions:0,visits:0,lottery:0,wallet:0,joinDate:today(),referredBy:''};DB.members.push(m);}
     if(typeof m.wallet!=='number')m.wallet=0;
-    else if(name&&m.name==='球友'){m.name=name;}
+    /* 改名字：只要传了新名字且与当前不同就改（旧版只在 name==='球友' 时能改，已改名后传新名不生效） */
+    if(name&&name!==m.name&&name!=='球友')m.name=name;
     if(ref&&/^1\d{10}$/.test(ref)&&ref!==p&&!m.referredBy){m.referredBy=ref;upM(ref);}
     return m;
   }
@@ -439,6 +463,52 @@
     };
   }
 
+  /* ---------- 付款凭证（截图）----------
+     静态收款码没有到账回调，馆主无法自动知道客人付了钱。
+     解法：客人付款后上传一张付款截图，存在仓库 data/proofs/<订单号>.jpg，
+     馆主在待核销列表点开就能看到金额/收款方，直接对照核销。
+     凭证走独立文件（不塞进 guests.json），避免主数据被几十 KB 的图片撑爆。 */
+  var PROOF_DIR='data/proofs/';
+  /* dataURL → 裸 base64（二进制内容，直接给代理写文件） */
+  function dataUrlToB64(dataUrl){
+    var s=String(dataUrl||'');
+    var i=s.indexOf(',');
+    return i>=0?s.slice(i+1):'';
+  }
+  /* 压缩上传：最长边 900px，jpeg 0.72 → 通常 60~150KB */
+  function uploadProof(orderId,dataUrl){
+    if(!dataUrl)return Promise.reject(new Error('没有图片'));
+    var b64=dataUrlToB64(dataUrl);
+    if(!b64)return Promise.reject(new Error('图片格式不对'));
+    var path=PROOF_DIR+orderId+'.jpg';
+    return cloudWriteRaw(path,b64);
+  }
+  /* 读凭证：走代理直读仓库（不等 Pages 重建），返回 dataURL 给 <img> 用 */
+  function readProof(orderId){
+    var path=PROOF_DIR+orderId+'.jpg';
+    return cloudReadRaw(path).then(function(b64){
+      if(!b64)return '';
+      return 'data:image/jpeg;base64,'+b64;
+    });
+  }
+  /* 代理读二进制（不做 UTF-8 解码，保留原始字节） */
+  async function cloudReadRaw(path){
+    var url=PROXY+'/github-read?path='+encodeURIComponent(path)+'&key='+encodeURIComponent(KEY)+'&sharecode='+SHARE+'&t='+Date.now();
+    var r=await fetch(url,{method:'GET',headers:{'Accept':'application/vnd.github+json'}});
+    var j=await r.json().catch(function(){return {};});
+    if(r.status===404||j.status===404||!j.content)return '';
+    return String(j.content).replace(/\s/g,'');
+  }
+  /* 代理写二进制文件 */
+  async function cloudWriteRaw(path,b64){
+    var url=PROXY+'/github-save?key='+encodeURIComponent(KEY)+'&sharecode='+SHARE;
+    var body=JSON.stringify({path:path,message:'payment proof '+path,content:b64,sha:'',branch:'main'});
+    var r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain'},body:body});
+    var j=await r.json().catch(function(){return {};});
+    if(j.commit)return true;
+    throw new Error('凭证上传失败 '+(j.error||j.message||r.status));
+  }
+
   window.XYStore={
     get DB(){return DB;},
     load:load,save:save,clone:clone,uid:uid,today:today,fmt:fmt,normalize:normalize,
@@ -448,6 +518,7 @@
     latestPaidOrder:latestPaidOrder,voidOrder:voidOrder,
     draw:draw,redeemWin:redeemWin,myWins:myWins,pendingWins:pendingWins,
     memberCode:memberCode,parseScan:parseScan,scanMember:scanMember,
+    uploadProof:uploadProof,readProof:readProof,
     isCloud:function(){return !!SHA;}
   };
 })();
