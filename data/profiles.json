@@ -3690,7 +3690,28 @@
     "gender": "女",
     "cls": "初级班",
     "createdAt": "2026-10-04",
-    "tests": []
+    "tests": [
+      {
+        "date": "2026-12-19",
+        "m": {
+          "height": 138,
+          "sitReach": 2,
+          "singleStand": 3.56,
+          "wallSquat": 96,
+          "posture": "正常/正常/正常",
+          "run50": 9.8,
+          "standingJump": 112,
+          "verticalJump": 200,
+          "rope": 188,
+          "swing15": 12,
+          "footwork": 13.5,
+          "serve": 6,
+          "rally": 15,
+          "clear": 8
+        },
+        "note": ""
+      }
+    ]
   },
   {
     "id": "Amuttx10j59",
