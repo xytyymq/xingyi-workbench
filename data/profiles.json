@@ -4551,7 +4551,28 @@
     "gender": "",
     "cls": "启蒙班",
     "createdAt": "2026-10-17",
-    "tests": [],
+    "tests": [
+      {
+        "date": "2026-12-20",
+        "m": {
+          "height": 144,
+          "sitReach": 5,
+          "singleStand": 88,
+          "wallSquat": 120,
+          "posture": "正常/正常/正常",
+          "run50": 12.03,
+          "standingJump": 154,
+          "verticalJump": 200,
+          "rope": 216,
+          "swing15": 12,
+          "footwork": 18.2,
+          "serve": 5,
+          "rally": 2,
+          "clear": 7
+        },
+        "note": ""
+      }
+    ],
     "lessons": []
   },
   {
