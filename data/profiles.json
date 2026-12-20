@@ -1510,6 +1510,26 @@
           "rally": 6
         },
         "note": ""
+      },
+      {
+        "date": "2026-12-20",
+        "m": {
+          "height": 149,
+          "sitReach": 20,
+          "singleStand": 9,
+          "wallSquat": 120,
+          "posture": "正常/正常/正常",
+          "run50": 9,
+          "standingJump": 170,
+          "verticalJump": 230,
+          "rope": 111,
+          "swing15": 8,
+          "footwork": 20,
+          "serve": 6,
+          "rally": 7,
+          "clear": 10
+        },
+        "note": ""
       }
     ]
   },
