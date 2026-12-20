@@ -5495,6 +5495,27 @@
     "gender": "男",
     "cls": "初级班",
     "createdAt": "2026-12-20",
-    "tests": []
+    "tests": [
+      {
+        "date": "2026-12-20",
+        "m": {
+          "height": 150,
+          "sitReach": 0,
+          "singleStand": 23,
+          "wallSquat": 65,
+          "posture": "正常/正常/正常",
+          "run50": 9,
+          "standingJump": 170,
+          "verticalJump": 235,
+          "rope": 150,
+          "swing15": 16,
+          "footwork": 17,
+          "serve": 10,
+          "rally": 3,
+          "clear": 10
+        },
+        "note": ""
+      }
+    ]
   }
 ]
