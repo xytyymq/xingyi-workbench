@@ -5545,6 +5545,27 @@
     "gender": "男",
     "cls": "启蒙班",
     "createdAt": "2026-12-24",
-    "tests": []
+    "tests": [
+      {
+        "date": "2026-12-24",
+        "m": {
+          "height": 127,
+          "sitReach": 6,
+          "singleStand": 3.3,
+          "wallSquat": 17,
+          "posture": "正常/正常/正常",
+          "run50": 16.56,
+          "standingJump": 86,
+          "verticalJump": 150,
+          "rope": 136,
+          "swing15": 12,
+          "footwork": 27.26,
+          "serve": 0,
+          "rally": 4,
+          "clear": 6
+        },
+        "note": ""
+      }
+    ]
   }
 ]
