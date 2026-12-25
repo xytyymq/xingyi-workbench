@@ -80,7 +80,7 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
 .gate p{color:var(--sub);font-size:13px;margin:0}
 .sync{margin-top:12px;font-size:11px;color:var(--muted);text-align:center}
 </style>
-<script src="xy-auth.js"></script>
+<script src="xy-auth.js?v=20261225"></script>
 </head>
 <body>
 
@@ -147,7 +147,7 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function b64e(s){return btoa(unescape(encodeURIComponent(s)));}
   function b64d(b){return decodeURIComponent(escape(atob(b.replace(/\s/g,''))));}
-  function gt(){return (window.XYGate&&XYGate.ghToken)?XYGate.ghToken():'';}
+  function gt(){return 'proxy';} // 无授权模式：统一走后端代理
   function setStatus(msg,err){var s=$('status');s.textContent=msg||'';s.className='status'+(err?' err':'');}
 
   function gateCheck(){
