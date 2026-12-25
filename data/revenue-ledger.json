@@ -1167,5 +1167,26 @@
     "amount": "75",
     "type": "穿线",
     "collector": "王双双"
+  },
+  {
+    "date": "2026-12-25",
+    "name": "场地费",
+    "amount": "373",
+    "type": "散客/场地",
+    "collector": "张玉玲"
+  },
+  {
+    "date": "2026-12-25",
+    "name": "训练线+自带线",
+    "amount": "60",
+    "type": "穿线",
+    "collector": "张玉玲"
+  },
+  {
+    "date": "2026-12-25",
+    "name": "bg80*2",
+    "amount": "120",
+    "type": "穿线",
+    "collector": "张玉玲"
   }
 ]
