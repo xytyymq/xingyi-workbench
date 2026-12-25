@@ -287,7 +287,24 @@
     o.status='confirmed';o.confirmedAt=Date.now();
     return applyPaidOrder(o);
   }
-  /* 【v10】前台快速收钱：客人没注册/不想扫码，馆主当场收现开单。
+  /* 【v11】客人点「我付好了，通知馆主」：给订单打上已付款标记。
+     注意：静态收款码没有到账回调，这只是客人的声明，
+     真正的到账依据仍然是馆主自己的收款流水（官方 L1 档做法）。
+     但这一下点击让馆主端【立刻知道"有人付了"，要去流水里核这一笔】，
+     把"客人付了没人知道"变成"有人提醒你去核对"。 */
+  function markReported(orderId){
+    var o=DB.orders.find(function(x){return x.id===orderId;});if(!o)return false;
+    if(o.status!=='pending')return false;
+    if(o.reported)return false;          /* 幂等：重复点「我付好了」不再重复记流水 */
+    o.reported=1;o.reportedAt=Date.now();
+    ledger(o.phone,'reported',0,'客人已付款并通知馆主，待核对收款');
+    return true;
+  }
+  /* 待核销且客人已声明付款的订单（馆主端置顶提醒用） */
+  function pendingReported(){
+    return DB.orders.filter(function(o){return o.status==='pending'&&o.reported;});
+  }
+  /* 快速收钱：客人没注册/不想扫码，馆主当场收现开单。
      输入手机号（可只填后4位，系统自动建档）→ 一键收款 → 立刻发权益。
      业界指标「前台开单 ≤10 秒」的做法。 */
   function quickSale(phone,name,type){
@@ -584,6 +601,7 @@
     availableWallet:availableWallet,canWalletOrder:canWalletOrder,
     grantLottery:grantLottery,grantLotteryOn:grantLotteryOn,hasPending:hasPending,
     latestPaidOrder:latestPaidOrder,voidOrder:voidOrder,
+    markReported:markReported,pendingReported:pendingReported,
     draw:draw,redeemWin:redeemWin,myWins:myWins,pendingWins:pendingWins,
     memberCode:memberCode,parseScan:parseScan,scanMember:scanMember,codeTtlLeft:codeTtlLeft,CODE_TTL:CODE_TTL,codeSig:codeSig,
     quickSale:quickSale,dailyStat:dailyStat,
