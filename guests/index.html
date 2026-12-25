@@ -11,6 +11,7 @@
 </head>
 <body>
 <div id="app"><div class="loading"><div class="spin"></div>正在连接云端…</div></div>
+<div id="cashier" class="cashier"></div>
 <div class="toast" id="toast"></div>
 <script src="store.js?v=10"></script>
 <script src="vendor/qrcode.js"></script>
@@ -54,6 +55,7 @@ function frame(inner,hideTabs){
 }
 function tabBtn(k,label,ic){return '<button class="'+(TAB===k?'on':'')+'" onclick="gtab(\''+k+'\')">'+ic+'<span>'+label+'</span></button>';}
 function gtab(k){
+  if(CS&&CS.open)closeCashier();
   stopCodeWatch();stopCodeRenew();stopLuckyWatch();
   TAB=k;render();
   if(k==='code'){startCodeWatch();startCodeRenew();}
@@ -174,7 +176,7 @@ function renderHome(){
       '<div style="font-size:25px;font-weight:800;color:var(--navy);margin:4px 0">扫码付款 ¥'+st.single+'</div>'+
       '<div style="font-size:12px;color:#5A7320">付款后馆主确认收款，积分与抽奖机会自动到账</div>'+
     '</div>'+
-    '<button class="btn" style="border-radius:0" onclick="gtab(\'pay\')">扫码付款打球 →</button>'+
+    '<button class="btn" style="border-radius:0" onclick="openCashier(\'single\')">扫码付款打球 →</button>'+
   '</div>';
   var grid='<div class="grid2" style="margin-top:14px">'+
     '<div class="stat lime" onclick="gtab(\'card\')" style="cursor:pointer"><div class="lbl">我的积分</div><div class="big num">'+m.points+'</div><div class="mini" style="color:#5A7320;margin-top:4px">满'+S.DB.settings.ptRedeem+'分换1次 ›</div></div>'+
@@ -500,11 +502,107 @@ function payPanelHTML(inline){
       '</div>'+
     '</div>'+
     '</div>'):'';
-  /* ③ 提交登记 */
-  var submitCard='<div class="card" style="margin-top:12px"><div class="row" style="margin-bottom:8px"><div style="font-weight:700">③ 提交登记</div><span class="tag pend">等馆主确认</span></div>'+
-    '<button class="btn" onclick="submitOrder()">'+(payMode==='wallet'?'用红包抵扣 ¥'+amt+' · 提交登记':'我已付款，提交登记')+'</button>'+
-    '<div class="mini" style="text-align:center;margin-top:8px">'+(payMode==='wallet'?'红包将在馆主核销本单后扣除':'馆主核对收款记录后，积分和抽奖机会自动到账')+'</div></div>';
+  /* ③ 打开收银台（独立全屏付款页） */
+  var submitCard='<div class="card" style="margin-top:12px"><div class="row" style="margin-bottom:8px"><div style="font-weight:700">③ 去付款</div><span class="tag lime">收银台</span></div>'+
+    '<button class="btn" onclick="openCashier(\''+selType+'\')">打开收银台 · 扫码付款</button>'+
+    '<div class="mini" style="text-align:center;margin-top:8px">收银台里完成付款后，馆主端会立刻收到「已付款」提醒</div></div>';
   return stepper+typeCard+qrCard+submitCard;
+}
+/* ============ v11 · 收银台（全屏付款页） ============ */
+/* 球友点「扫码付款打球」→ 直接进收银台：应付金额 + 收款码 + 付款时间 + 「我付好了，通知馆主」。
+   客人点完这一下，馆主端【立刻】弹出"某某已付款"的提醒 —— 不再需要客人翻记录、馆主干等。 */
+var CS={open:false,type:'single',ago:0,done:null};
+function openCashier(type){
+  CS.type=type||selType||'single';CS.done=null;CS.ago=0;selType=CS.type;
+  var el=document.getElementById('cashier');if(!el)return;
+  CS.open=true;el.classList.add('show');
+  renderCashier();
+  try{window.scrollTo(0,0);}catch(e){}
+}
+function closeCashier(){
+  CS.open=false;
+  var el=document.getElementById('cashier');if(el)el.classList.remove('show');
+}
+function switchCashierType(k){CS.type=k;selType=k;renderCashier();}
+function renderCashier(){
+  var el=document.getElementById('cashier');if(!el)return;
+  if(CS.done){el.innerHTML=cashierDoneHTML();return;}
+  var st=S.DB.settings;
+  var amount=amountOf(CS.type);
+  var typeOpts=[{k:'single',t:'单次打球',p:st.single,d:'当场打 1 次 · 记'+st.ptVisit+'积分'},{k:'card',t:'次卡 买'+st.cardBuy+'送'+st.cardGift,p:st.cardPrice,d:(st.cardBuy+st.cardGift)+' 次卡 · 长期有效'}];
+  el.innerHTML='<div class="inner">'+
+    '<div class="topbar"><button class="link" onclick="closeCashier()">← 返回</button><div class="t">收银台</div><span class="mini">星羿球友服务中心</span></div>'+
+    '<div class="hero"><div class="sub">应付金额</div><div class="amt">¥'+amount+'</div>'+
+      '<div class="nm">'+(CS.type==='single'?'单次打球':'次卡 买'+st.cardBuy+'送'+st.cardGift)+'</div>'+
+      '<div class="sub">'+(CS.type==='single'?'当场打 1 次 · 记'+st.ptVisit+'积分':(st.cardBuy+st.cardGift)+' 次卡 · 长期有效')+'</div></div>'+
+    '<div class="qrwrap">'+
+      '<div style="text-align:center;font-weight:700;margin-bottom:10px">扫一扫付款</div>'+
+      '<div class="qrbox">'+(st.qr?'<img src="'+st.qr+'">':'馆主尚未上传收款码<br><span class="mini">请让馆主在管理端设置</span>')+'</div>'+
+      '<div class="mini" style="text-align:center">长按二维码保存到相册 → 微信「扫一扫」选相册识别，付 ¥'+amount+'</div>'+
+      '<div class="divider"></div>'+
+      '<div style="font-weight:700;margin-bottom:4px">付完了？告诉馆主你什么时候付的</div>'+
+      '<div class="mini" style="margin-bottom:10px">馆主在自己的收款记录里按这个时间找你这一笔，3 秒核完。</div>'+
+      '<div class="chips">'+PAY_TIMES.map(function(p){return '<button class="chip '+(CS.ago===p.m?'on':'')+'" onclick="CS.ago='+p.m+';renderCashier()">'+p.t+'</button>';}).join('')+'</div>'+
+      '<div style="margin-top:14px;border-top:1px dashed var(--line);padding-top:12px">'+
+        '<div class="mini" style="margin-bottom:8px">付款截图（可选，只作辅助）</div>'+
+        '<input type="file" id="csProofFile" accept="image/*" style="display:none" onchange="pickProof(this)">'+
+        '<div id="csProofBox" onclick="document.getElementById(\'csProofFile\').click()" style="border:2px dashed var(--line);border-radius:12px;padding:14px;text-align:center;cursor:pointer;background:#FAFBFE">'+
+          (proofData?'<img src="'+proofData+'" style="max-width:100%;max-height:150px;border-radius:8px;display:block;margin:0 auto 6px"><div class="mini">已选好，点此重选</div>':'<div style="font-size:22px">📷</div><div class="mini" style="margin-top:4px">选一张付款成功页</div>')+
+        '</div>'+
+      '</div>'+
+    '</div>'+
+    '<button class="btn" style="margin-top:14px" onclick="submitPaid()">我付好了，通知馆主</button>'+
+    '<div class="mini" style="text-align:center;margin-top:8px">馆主端会立刻收到提醒，核对收款后积分和抽奖机会自动到账</div>'+
+    '<div class="card" style="margin-top:14px"><div class="lbl" style="margin-bottom:8px">换个项目</div>'+
+      typeOpts.map(function(t){return '<div class="pill" style="margin:0;'+(CS.type===t.k?'border:1.5px solid var(--lime);background:#FBFFF0':'')+'" onclick="switchCashierType(\''+t.k+'\')">'+
+        '<div style="flex:1"><div class="n">'+t.t+'</div><div class="s">'+t.d+'</div></div><div style="font-weight:800;color:var(--navy)">¥'+t.p+'</div></div>';}).join('')+
+    '</div>'+
+  '</div>';
+}
+function cashierDoneHTML(){
+  var d=CS.done;
+  return '<div class="inner">'+
+    '<div class="topbar"><button class="link" onclick="closeCashier()">← 返回</button><div class="t">支付结果</div><span></span></div>'+
+    '<div class="donewrap"><div class="checkmark">✓</div>'+
+      '<div style="font-size:20px;font-weight:800">已通知馆主</div>'+
+      '<div class="mini" style="margin-top:6px;line-height:1.6">馆主端已收到「你已付款」的提醒<br>他核对收款后，权益自动到你账上</div>'+
+    '</div>'+
+    '<div class="summary">'+
+      '<div class="row2"><span>项目</span><span>'+(d.type==='single'?'单次打球':'次卡')+'</span></div>'+
+      '<div class="row2"><span>金额</span><span>¥'+d.amount+'</span></div>'+
+      '<div class="row2"><span>你说付款时间</span><span>'+S.fmt(d.paidAt)+'（'+d.hint+'）</span></div>'+
+      '<div class="row2"><span>当前状态</span><span style="color:#C9622A">待馆主确认收款</span></div>'+
+    '</div>'+
+    '<div class="hint" style="background:#F0FBF5;color:#0E7A4C">馆主确认收款后：积分 +'+S.DB.settings.ptVisit+'、抽奖机会 +'+S.grantLottery(d.type)+' 次，自动到账。</div>'+
+    '<button class="btn" onclick="closeCashier();gtab(\'home\')">返回首页</button>'+
+    '<button class="btn ghost" style="margin-top:10px" onclick="closeCashier();gtab(\'pay\')">查看我的登记记录</button>'+
+  '</div>';
+}
+/* 提交付款：订单带 reported=1（客人已声明付款），馆主端据此立刻提醒 */
+function submitPaid(){
+  if(proofBusy){toast('截图上传中，请稍候');return;}
+  var type=CS.type,amount=amountOf(type),mode=payMode;
+  if(mode==='wallet'&&!S.canWalletOrder(CUR,type)){toast('红包余额不足，需满 ¥'+amount+' 整单抵扣');return;}
+  if(S.hasPending(CUR,type)){toast('你已有一笔待馆主确认收款的登记，等馆主核销后再付');return;}
+  var oid=S.uid();
+  var ago=CS.ago>=99?10:CS.ago;
+  var paidAt=Date.now()-ago*60000;
+  var hint=(PAY_TIMES.filter(function(p){return p.m===CS.ago;})[0]||PAY_TIMES[0]).t;
+  var go=function(){
+    S.DB.orders.unshift({id:oid,phone:CUR,type:type,amount:amount,payMode:mode,status:'pending',
+      reported:1,reportedAt:Date.now(),paidAt:paidAt,payHint:hint,
+      proof:(mode==='cash'&&proofData)?1:0,ts:Date.now()});
+    S.ledger(CUR,'register',0,'付款并通知馆主 ¥'+amount);
+    persist(function(){
+      CS.done={amount:amount,paidAt:paidAt,hint:hint,type:type};
+      proofData='';
+      renderCashier();
+      toast('已通知馆主 ✅');
+    });
+  };
+  if(mode==='wallet'||!proofData){go();return;}
+  proofBusy=true;toast('正在上传付款截图…');
+  S.uploadProof(oid,proofData).then(function(){proofBusy=false;go();}).catch(function(){proofBusy=false;go();});
 }
 function gLucky(m){
   var wins=S.myWins(CUR);
