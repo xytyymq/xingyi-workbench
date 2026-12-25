@@ -48,6 +48,8 @@ function frame(inner,hideTabs){
       tabBtn('home','首页',IC.home)+tabBtn('code','我的码',IC.code)+tabBtn('pay','打球',IC.pay)+tabBtn('card','我的卡',IC.card)+tabBtn('lucky','抽奖',IC.lucky)+tabBtn('more','更多',IC.queue)+
     '</div>';
   }
+  /* 无底部导航时（游客页/登录页）不留出导航条高度，避免底部大片空白 */
+  try{document.body.style.paddingBottom=hideTabs?'0':'calc(74px + env(safe-area-inset-bottom, 0px))';}catch(e){}
   document.getElementById('app').innerHTML=inner+tabs;
 }
 function tabBtn(k,label,ic){return '<button class="'+(TAB===k?'on':'')+'" onclick="gtab(\''+k+'\')">'+ic+'<span>'+label+'</span></button>';}
@@ -160,10 +162,10 @@ function renderHome(){
   var joined=q.list.some(function(x){return x.phone===CUR;});
   /* 今晚接龙横幅：首页第一眼先看到"今晚有局" */
   var qCard='<div class="card" style="background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:16px">'+
-    '<div class="row"><div><div class="lbl" style="color:#9FB0D4">今晚接龙</div>'+
+    '<div class="row"><div style="flex:1;min-width:0"><div class="lbl" style="color:#9FB0D4">今晚接龙</div>'+
       '<div style="font-size:21px;font-weight:800;color:var(--lime);margin:5px 0">'+(q.mode?esc(q.mode):'馆主尚未开场')+'</div>'+
       '<div style="font-size:12px;color:#B7C2DE">'+(q.mode?(q.list.length+' 人已报名'+(joined?' · 你已报名':'')):'开场后即可报名')+'</div></div>'+
-    (q.mode?'<button class="btn sm" style="background:#C6F94B;color:#0C1C42" '+(joined?'disabled':'')+' onclick="gtab(\'more\')">'+(joined?'已报名 ✓':'去报名')+'</button>':'')+
+    (q.mode?'<button class="btn sm" style="background:#C6F94B;color:#0C1C42;flex-shrink:0;margin-left:8px" '+(joined?'disabled':'')+' onclick="gtab(\'more\')">'+(joined?'已报名 ✓':'去报名')+'</button>':'')+
     '</div></div>';
   /* 主 CTA：首页直接能打球，不要让客人在 tab 里翻 */
   var cta='<div class="card" style="margin-top:12px;padding:0;overflow:hidden">'+
