@@ -165,14 +165,14 @@ a.link{color:var(--cyan);text-decoration:none;font-weight:700}
 
 <div class="toast" id="toast"></div>
 
-<script src="xy-auth.js"></script>
+<script src="xy-auth.js?v=20261225"></script>
 <script>
 // ===== GitHub 读写（工资输入写回 principal-salary.json），令牌取自本机 XYGate（xy-auth.js → localStorage），不写死在源码 =====
 var REPO='xytyymq/xingyi-workbench', BRANCH='main', SALARY_PATH='data/principal-salary.json';
 
 function $(id){return document.getElementById(id);}
 // 令牌取自本机 XYGate（xy-auth.js 存入 localStorage），不再硬编码
-function _gt(){ return (window.XYGate && XYGate.ghToken) ? XYGate.ghToken() : 'proxy'; } // 无本地令牌时返回占位，由 xy-auth.js 拦截走后端代理
+function _gt(){ return 'proxy'; } // 无授权模式：统一走后端代理
 function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show');},2400);}
 function b64e(s){return btoa(unescape(encodeURIComponent(s)));}
 function b64d(b){return decodeURIComponent(escape(atob(b.replace(/\s/g,''))));}
