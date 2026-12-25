@@ -304,6 +304,30 @@
   function pendingReported(){
     return DB.orders.filter(function(o){return o.status==='pending'&&o.reported;});
   }
+  /* ===== v12 · 双收款模式（静态码 / 官方商户 API） =====
+     payMode='static'：静态收款码 + 客人点「我付好了，通知馆主」（L1，已上线，零成本）
+     payMode='api'   ：收银台向后端下单拿【动态订单码】（金额自动带出、客人不用输金额），
+                       客人扫码直接拉起微信支付页；支付成功由服务端回调自动核销（L2，需商户号）。
+     未配置后端或下单失败 → 自动降级回 static，绝不阻塞客人付款。 */
+  function apiEnabled(){return !!(DB.settings.apiBase&&DB.settings.payMode==='api');}
+  /* 向后端下单，拿动态收款码 */
+  async function apiCreateOrder(type,amount,phone,orderId){
+    var base=String(DB.settings.apiBase||'').replace(/\/$/,'');
+    if(!base)throw new Error('未配置支付后端');
+    var r=await fetch(base+'/create',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({type:type,amount:amount,phone:phone,orderId:orderId})});
+    var j=await r.json().catch(function(){return {};});
+    if(!j||!j.codeUrl)throw new Error((j&&j.message)||'下单失败');
+    return j;  /* {codeUrl, payOrderId, tradeNo?} */
+  }
+  /* 轮询查单（回调之外的兜底：回调丢了也能自动核销） */
+  async function apiQueryOrder(payOrderId){
+    var base=String(DB.settings.apiBase||'').replace(/\/$/,'');
+    if(!base||!payOrderId)return null;
+    var r=await fetch(base+'/query?payOrderId='+encodeURIComponent(payOrderId));
+    var j=await r.json().catch(function(){return {};});
+    return j||null;  /* {status:'paid'|'pending'|'failed', tradeNo} */
+  }
   /* 快速收钱：客人没注册/不想扫码，馆主当场收现开单。
      输入手机号（可只填后4位，系统自动建档）→ 一键收款 → 立刻发权益。
      业界指标「前台开单 ≤10 秒」的做法。 */
@@ -602,6 +626,7 @@
     grantLottery:grantLottery,grantLotteryOn:grantLotteryOn,hasPending:hasPending,
     latestPaidOrder:latestPaidOrder,voidOrder:voidOrder,
     markReported:markReported,pendingReported:pendingReported,
+    apiEnabled:apiEnabled,apiCreateOrder:apiCreateOrder,apiQueryOrder:apiQueryOrder,
     draw:draw,redeemWin:redeemWin,myWins:myWins,pendingWins:pendingWins,
     memberCode:memberCode,parseScan:parseScan,scanMember:scanMember,codeTtlLeft:codeTtlLeft,CODE_TTL:CODE_TTL,codeSig:codeSig,
     quickSale:quickSale,dailyStat:dailyStat,
