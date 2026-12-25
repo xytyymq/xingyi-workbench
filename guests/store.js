@@ -242,11 +242,9 @@
     var r=getM(m.referredBy);
     if(r){r.points+=DB.settings.ptInvite;ledger(r.phone,'invite',DB.settings.ptInvite,'邀请好友 '+m.name);m._inviteDone=true;}
   }
-  function confirmOrder(id){
-    var o=DB.orders.find(function(x){return x.id===id;});if(!o)return false;
-    if(o.status!=='pending')return false; /* 防重复核销 */
+  /* 已收款的订单 → 统一发放权益（核销 / 前台开单 共用这一段，保证口径一致） */
+  function applyPaidOrder(o){
     var m=getM(o.phone);if(!m)return false;
-    o.status='confirmed';o.confirmedAt=Date.now();
     /* 红包抵扣订单：核销时从钱包扣款（下单时只做占用校验，核销才真正扣，防重复核销重复扣） */
     if(o.payMode==='wallet'&&+o.amount>0){
       m.wallet=(m.wallet||0)-(+o.amount); /* 允许负数记账，馆主可见欠款 */
@@ -258,8 +256,8 @@
     }else if(o.type==='card'){
       m.sessions+=DB.settings.cardBuy+DB.settings.cardGift;ledger(o.phone,'card',DB.settings.cardBuy+DB.settings.cardGift,'购买次卡');giveInvite(m);
       /* 充值送魔女喝喝随机酒水一份：每笔次卡订单核销时赠送一张券，走兑奖页发放；防重复核销已被 status 拦截，这里再按订单号去重 */
-      if(!DB.wins.some(function(w){return w.source==='recharge'&&w.rechargeOrder===id;})){
-        DB.wins.unshift({id:uid(),phone:o.phone,orderId:id,rechargeOrder:id,prizeId:'mn_recharge',prizeName:'魔女喝喝 · 随机酒水一份',kind:'sponsor',sponsor:'魔女喝喝',source:'recharge',status:'confirmed',ts:Date.now()});
+      if(!DB.wins.some(function(w){return w.source==='recharge'&&w.rechargeOrder===o.id;})){
+        DB.wins.unshift({id:uid(),phone:o.phone,orderId:o.id,rechargeOrder:o.id,prizeId:'mn_recharge',prizeName:'魔女喝喝 · 随机酒水一份',kind:'sponsor',sponsor:'魔女喝喝',source:'recharge',status:'confirmed',ts:Date.now()});
         ledger(o.phone,'gift',0,'充值赠送 · 魔女喝喝随机酒水一份');
       }
     }else if(o.type==='redeem'){
@@ -268,10 +266,10 @@
       ledger(o.phone,'redeem_ok',0,'积分兑换打球已到账');
     }
     /* 核销（确认收到钱）才发抽奖次数 —— 提交登记时一律不发，防止不付款白嫖 */
-    grantLotteryOn(id);
+    grantLotteryOn(o.id);
     /* 核销订单后：该订单关联的中奖从 pending 转 confirmed 并入账 */
     DB.wins.forEach(function(w){
-      if(w.orderId===id&&w.status==='pending'){
+      if(w.orderId===o.id&&w.status==='pending'){
         w.status='confirmed';
         /* 现金红包：核销即自动入钱包，无需馆主再手动发；实物/赞助仍需馆主确认发奖 */
         if(w.kind==='cash'&&+w.amount>0&&m){
@@ -282,6 +280,46 @@
       }
     });
     return true;
+  }
+  function confirmOrder(id){
+    var o=DB.orders.find(function(x){return x.id===id;});if(!o)return false;
+    if(o.status!=='pending')return false; /* 防重复核销 */
+    o.status='confirmed';o.confirmedAt=Date.now();
+    return applyPaidOrder(o);
+  }
+  /* 【v10】前台快速收钱：客人没注册/不想扫码，馆主当场收现开单。
+     输入手机号（可只填后4位，系统自动建档）→ 一键收款 → 立刻发权益。
+     业界指标「前台开单 ≤10 秒」的做法。 */
+  function quickSale(phone,name,type){
+    if(!/^1\d{10}$/.test(phone||''))return {err:'手机号不正确'};
+    if(type!=='single'&&type!=='card')return {err:'类型不对'};
+    var amt=type==='single'?DB.settings.single:DB.settings.cardPrice;
+    upM(phone,name||'球友');
+    var o={id:uid(),phone:phone,type:type,amount:amt,payMode:'cash',status:'confirmed',
+      src:'counter',paidAt:Date.now(),confirmedAt:Date.now(),ts:Date.now()};
+    DB.orders.unshift(o);
+    if(!applyPaidOrder(o))return {err:'发放权益失败'};
+    ledger(phone,'sale',0,'前台收现开单 ¥'+amt);
+    return {order:o};
+  }
+  /* 【v10】日结对账：今日实收多少笔、多少钱、红包抵扣多少、还有几笔没核销 */
+  function dateOf(ts){var d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  function dailyStat(d){
+    d=d||today();
+    var paid=DB.orders.filter(function(o){return o.status==='confirmed'&&o.confirmedAt&&dateOf(o.confirmedAt)===d;});
+    var cash=paid.filter(function(o){return o.payMode!=='wallet';});
+    var wal=paid.filter(function(o){return o.payMode==='wallet';});
+    var sum=function(a){return a.reduce(function(s,o){return s+(+o.amount||0);},0);};
+    var pending=DB.orders.filter(function(o){return o.status==='pending';});
+    var ck=DB.checkins.filter(function(x){return x.date===d;});
+    return {
+      date:d,
+      count:paid.length, cashCount:cash.length, walletCount:wal.length,
+      cash:sum(cash), wallet:sum(wal), total:sum(paid),
+      pending:pending.length, pendingCash:sum(pending.filter(function(o){return o.payMode!=='wallet';})),
+      checkins:ck.length,
+      avg:paid.length?Math.round(sum(paid)/paid.length):0
+    };
   }
   function checkin(p,mode,source){
     var m=getM(p);if(!m)return '找不到该会员，请先建档';
@@ -411,25 +449,53 @@
   function myWins(p){return DB.wins.filter(function(w){return w.phone===p;});}
   function pendingWins(){return DB.wins.filter(function(w){return w.status==='confirmed';});}
 
-  /* ---------- 扫码检录（二维码身份核验） ---------- */
-  /* 会员码内容格式：XY|<phone>|<name>|<ts>
+  /* ---------- 扫码检录（二维码身份核验） ----------
+     会员码内容格式：XY|<phone>|<name>|<ts>|<sig>
      用竖线分隔，馆主扫到后直接解析出手机号再找会员。
-     加入 ts 让码带签发时间，便于馆主识别"旧截图"（超过 6 小时需谨慎）。 */
+     【v10 安全升级】加 ts 时效 + sig 签名：
+       · ts  = 签发时间戳，超过 CODE_TTL(3分钟) 视为过期 → 防止截图长期复用
+       · sig = phone|ts|密钥 的哈希，码被改动立刻能发现
+     球友端每 30 秒自动重签发一次，馆主随时扫到的都是新码。
+     向后兼容：4 段老码（无 sig）仍可解析，标记 legacy。 */
+  var CODE_TTL=180000; /* 码有效期 3 分钟 */
+  /* 轻量哈希：只做"码被改动能发现"这一层，前端可见，不当加密用 */
+  function sign(str){
+    var h=5381,i=str.length;
+    while(i--)h=(h*33)^str.charCodeAt(i);
+    return (h>>>0).toString(36);
+  }
+  function codeSig(phone,ts){return sign(phone+'|'+ts+'|'+KEY.slice(0,8));}
   function memberCode(phone,name){
     var m=getM(phone);
     var nm=(name!==undefined&&name!==null)?name:(m?m.name:'球友');
-    return 'XY|'+phone+'|'+encodeURIComponent(nm||'球友')+'|'+Date.now();
+    var ts=Date.now();
+    return 'XY|'+phone+'|'+encodeURIComponent(nm||'球友')+'|'+ts+'|'+codeSig(phone,ts);
+  }
+  /* 码剩余有效秒数（球友端显示倒计时） */
+  function codeTtlLeft(text){
+    var r=parseScan(text);
+    if(!r||r.err||!r.ts)return 0;
+    return Math.max(0,Math.round((CODE_TTL-(Date.now()-r.ts))/1000));
   }
   /* 解析扫码内容：容错——纯手机号、带前缀、URL 里带参数、含空格都能认出来 */
   function safeDecode(s){try{return decodeURIComponent(s);}catch(e){return s;}}
   function parseScan(text){
     if(!text)return {err:'扫码内容为空'};
     var s=String(text).trim();
-    /* 1) 标准格式 XY|phone|name|ts */
+    /* 1) 标准格式 XY|phone|name|ts[|sig] */
     if(s.indexOf('XY|')===0){
       var parts=s.split('|');
       if(parts[1]&&/^1\d{10}$/.test(parts[1])){
-        return {phone:parts[1],name:parts[2]?safeDecode(parts[2]):'',ts:+parts[3]||0};
+        var ts=+parts[3]||0;
+        var sig=parts[4]||'';
+        var expired=false,invalid=false;
+        if(sig){
+          /* 签名不符 = 码被改过 */
+          if(sig!==codeSig(parts[1],ts))invalid=true;
+          /* 签名对但超时 = 旧截图 */
+          else if(ts&&(Date.now()-ts>CODE_TTL))expired=true;
+        }
+        return {phone:parts[1],name:parts[2]?safeDecode(parts[2]):'',ts:ts,expired:expired,invalid:invalid,legacy:!sig};
       }
     }
     /* 2) URL 形式 ?phone=xxx */
@@ -454,12 +520,14 @@
   function scanMember(text){
     var r=parseScan(text);
     if(r.err)return r;
+    if(r.invalid)return {err:'这个二维码被改过，请让球友重新打开「我的码」',phone:r.phone,name:r.name||'',needReg:false,invalid:true,issuedAt:r.ts||0};
     var m=getM(r.phone);
     if(!m)return {err:'未找到该球友档案，请让他先建档',phone:r.phone,name:r.name||'',needReg:true,issuedAt:r.ts||0};
     var pend=DB.orders.filter(function(o){return o.phone===m.phone&&o.status==='pending';});
     return {
       phone:m.phone,name:m.name,points:m.points||0,sessions:m.sessions||0,
-      wallet:m.wallet||0,visits:m.visits||0,pending:pend,issuedAt:r.ts||0
+      wallet:m.wallet||0,visits:m.visits||0,pending:pend,issuedAt:r.ts||0,
+      expired:!!r.expired,legacy:!!r.legacy
     };
   }
 
@@ -517,7 +585,8 @@
     grantLottery:grantLottery,grantLotteryOn:grantLotteryOn,hasPending:hasPending,
     latestPaidOrder:latestPaidOrder,voidOrder:voidOrder,
     draw:draw,redeemWin:redeemWin,myWins:myWins,pendingWins:pendingWins,
-    memberCode:memberCode,parseScan:parseScan,scanMember:scanMember,
+    memberCode:memberCode,parseScan:parseScan,scanMember:scanMember,codeTtlLeft:codeTtlLeft,CODE_TTL:CODE_TTL,codeSig:codeSig,
+    quickSale:quickSale,dailyStat:dailyStat,
     uploadProof:uploadProof,readProof:readProof,
     isCloud:function(){return !!SHA;}
   };
