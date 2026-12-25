@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24 15:00（营收自动刷新）",
+  "generated_at": "2026-12-25 08:46",
   "data_date": "2026-12-23",
   "overall": "yellow",
   "lights": [
@@ -97,69 +97,6 @@
           }
         ]
       }
-    },
-    "ledger_audit": {
-      "total": 166,
-      "checks": [
-        {
-          "name": "关键字段完整",
-          "ok": true,
-          "msg": "date/name/amount/type 齐全"
-        },
-        {
-          "name": "金额合法",
-          "ok": true,
-          "msg": "全部为正数"
-        },
-        {
-          "name": "类型合法",
-          "ok": true,
-          "msg": "均在 4 类内"
-        },
-        {
-          "name": "月汇总勾稽",
-          "ok": true,
-          "msg": "month_total=9293 = Σby_type=9293"
-        },
-        {
-          "name": "重复检测",
-          "ok": false,
-          "msg": "9 组疑似重复（同日期+同名+同金额）"
-        },
-        {
-          "name": "收款人",
-          "ok": false,
-          "level": "warn",
-          "msg": "4 笔历史缺收款人（不影响营收，影响教练业绩归属）"
-        }
-      ],
-      "level": "red",
-      "missing_collector": [
-        {
-          "date": "2026-10-16",
-          "name": "盛呈栩",
-          "type": "报名",
-          "amount": 3080
-        },
-        {
-          "date": "2026-10-11",
-          "name": "黄文皓",
-          "type": "订金",
-          "amount": 300
-        },
-        {
-          "date": "2026-10-13",
-          "name": "刘伟",
-          "type": "报名",
-          "amount": 980
-        },
-        {
-          "date": "2026-10-21",
-          "name": "10.1—10.21场地费总共",
-          "type": "散客/场地",
-          "amount": 3859
-        }
-      ]
     }
   },
   "coach": [],
@@ -176,7 +113,7 @@
       "text": "日报 vs 上课记录 数字一致，无打架"
     }
   ],
-  "callback": "黄俊安、省呈栩、沈熠南",
+  "callback": "沈熠南、刘宸、邓泽兮",
   "video": {
     "today": 0.0,
     "this_week": 2.0,
@@ -197,9 +134,9 @@
     "total_students": 90,
     "latest_date": "2026-12-20",
     "latest_student": "熊安然",
-    "active_students": 55,
-    "month_plan": 44,
-    "rate": "36%"
+    "active_students": 57,
+    "month_plan": 46,
+    "rate": "35%"
   },
   "stringing": {
     "month_count": 12,
@@ -358,7 +295,7 @@
         "trials": 0.0,
         "arrive": 0.0,
         "signups": 0,
-        "classes": 0.0,
+        "classes": 7.0,
         "promo": 1.0,
         "promo_leads": 0.0,
         "revenue": 706,
@@ -371,7 +308,7 @@
         "delta_trials": 0.0,
         "delta_arrive": 0.0,
         "delta_signups": 0,
-        "delta_classes": -11.0,
+        "delta_classes": -4.0,
         "delta_promo": 1.0,
         "delta_promo_leads": 0.0,
         "delta_revenue": -511
@@ -398,7 +335,7 @@
         "delta_trials": 0.0,
         "delta_arrive": 0.0,
         "delta_signups": 0,
-        "delta_classes": 0.0,
+        "delta_classes": -7.0,
         "delta_promo": -1.0,
         "delta_promo_leads": 0.0,
         "delta_revenue": -706
@@ -409,7 +346,7 @@
       "trials": 1.0,
       "arrive": 1.0,
       "signups": 1,
-      "classes": 37.0,
+      "classes": 44.0,
       "promo": 1.0,
       "promo_leads": 0.0,
       "revenue": 9293,
