@@ -24,6 +24,9 @@ var SCAN={on:false,stream:null,raf:null,last:'',lastTs:0};
 var SCAN_RESULT=null; /* 扫到的会员预览信息 */
 /* v10：快速收钱（前台 10 秒开单） */
 var qsType='single', qsPhone='';
+/* v11：已付款实时提醒 */
+var SEEN_REPORTED={};
+var PING_ON=true;
 
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show');},1900);}
@@ -79,10 +82,12 @@ function oDash(){
   var q=S.DB.queues[S.today()];
   var qn=q&&q.list?q.list.length:0;
   var toRedeem=S.pendingWins().length;
-  var pendingList=S.DB.orders.filter(function(x){return x.status==='pending';}).slice(0,5);
-  return reconCard()+
+  var pendingList=S.DB.orders.filter(function(x){return x.status==='pending';}).sort(function(a,b){return (b.reported?1:0)-(a.reported?1:0);}).slice(0,5);
+  var paidPend=S.pendingReported().length;
+  return paidAlertHTML()+reconCard()+
     '<div class="grid2">'+
-    '<div class="stat orange"><div class="lbl">待检录/核销</div><div class="big num" id="pendBadge">'+pend+'</div></div>'+
+    '<div class="stat orange"><div class="lbl">待检录/核销</div><div class="big num" id="pendBadge">'+pend+'</div>'+
+      '<div class="mini" style="color:#FFE0D2;margin-top:4px"><b id="paidBadge">'+paidPend+'</b> 笔已付款待核对</div></div>'+
     '<div class="stat lime"><div class="lbl">今日打球</div><div class="big num">'+todayIn+' <span style="font-size:14px">人次</span></div></div>'+
   '</div>'+
   '<div class="grid2" style="margin-top:12px">'+
@@ -102,9 +107,64 @@ function oDash(){
     '<div class="card tight" style="margin:0"><div class="lbl">球友待用抽奖机会</div><div class="big num" style="font-size:22px;margin-top:4px">'+drawCount()+'</div></div>'+
   '</div>'+
   (pend?'<div class="card" style="margin-top:12px"><div class="row" style="margin-bottom:6px"><div style="font-weight:700">待确认收款</div><span class="tag pend">'+pend+'笔</span></div>'+
-    pendingList.map(function(o){var mm=S.getM(o.phone);var lab=o.type==='single'?'单次':o.type==='card'?'次卡':'兑换';var pay=o.payMode==='wallet'?' · <span style="color:var(--lime)">红包抵扣</span>':'';var said=o.paidAt?' · <b class="paytime">'+S.fmt(o.paidAt)+'</b>':'';return '<div class="list-item"><div class="row"><div><div class="t1">'+esc(mm?mm.name:o.phone.slice(-4))+' · '+lab+pay+'</div><div class="t2">¥'+(+o.amount||0)+said+'</div></div><div style="display:flex;gap:6px;align-items:center">'+((o.proof&&o.payMode!=='wallet')?'<button class="btn sm ghost" onclick="showProof(\''+o.id+'\');otab(\'checkin\')">看截图</button>':'')+'<button class="btn sm" onclick="quickVerify(\''+o.id+'\')">已收款·核销</button></div></div></div>';}).join('')+
+    pendingList.map(function(o){var mm=S.getM(o.phone);var lab=o.type==='single'?'单次':o.type==='card'?'次卡':'兑换';var pay=o.payMode==='wallet'?' · <span style="color:var(--lime)">红包抵扣</span>':'';var said=o.paidAt?' · <b class="paytime">'+S.fmt(o.paidAt)+'</b>':'';return '<div class="'+(o.reported?'paiditem':'list-item')+'"><div class="row"><div><div class="t1">'+esc(mm?mm.name:o.phone.slice(-4))+' · '+lab+pay+'</div><div class="t2">¥'+(+o.amount||0)+said+'</div></div><div style="display:flex;gap:6px;align-items:center">'+(o.reported?'<span class="tag ok">已付款</span>':'')+((o.proof&&o.payMode!=='wallet')?'<button class="btn sm ghost" onclick="showProof(\''+o.id+'\');otab(\'checkin\')">看截图</button>':'')+'<button class="btn sm" onclick="quickVerify(\''+o.id+'\')">已收款·核销</button></div></div></div>';}).join('')+
     '<button class="link" style="display:block;text-align:center;margin-top:10px" onclick="otab(\'checkin\')">查看全部 →</button></div>':'')+
   '<div class="card" style="margin-top:12px"><div class="muted">所有数据存在仓库云端，球友端与你实时共享。收款码、价格、积分规则在「设置」里改。</div></div>';
+}
+
+/* ============ v11 · 已付款实时提醒 ============ */
+/* 客人在球友端点「我付好了，通知馆主」→ 订单带 reported 标记 →
+   馆主端【立刻】弹出绿色横幅 + 提示音 + 列表置顶。
+   注意：静态收款码无回调，这代表"客人声明已付款"，
+   真正的到账依据仍是馆主自己的收款流水（按客人说的时间/金额核对）。 */
+function nameOf(p){var m=S.getM(p);return m?m.name:p.slice(-4);}
+function paidAlertHTML(){
+  var list=S.pendingReported();
+  if(!list.length)return '<div id="paidAlertHost"></div>';
+  return '<div id="paidAlertHost">'+list.map(function(o){
+    return '<div class="paidalert"><div class="ico">💰</div><div style="flex:1;min-width:0">'+
+      '<div class="t1">'+esc(nameOf(o.phone))+' 已付款 ¥'+(+o.amount||0)+'</div>'+
+      '<div class="t2">'+(o.paidAt?('客人说 '+S.fmt(o.paidAt)+(o.payHint?'（'+o.payHint+'）':'')):'客人已声明付款')+'，去你的收款记录核对这笔</div></div>'+
+      '<button class="btn sm" style="background:#fff;color:#0E7A4C;flex-shrink:0" onclick="quickVerify(\''+o.id+'\')">核对并核销</button></div>';
+  }).join('')+'</div>';
+}
+/* 两声提示音（Web Audio，无需音频文件） */
+function playPing(){
+  if(!PING_ON)return;
+  try{
+    if(!pingCtx){try{pingCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+    if(!pingCtx)return;
+    if(pingCtx.state==='suspended'){pingCtx.resume();}
+    var t0=pingCtx.currentTime;
+    [[0,880],[0.16,1174]].forEach(function(pair){
+      var o=pingCtx.createOscillator(),g=pingCtx.createGain();
+      o.type='sine';o.frequency.value=pair[1];
+      g.gain.setValueAtTime(0.0001,t0+pair[0]);
+      g.gain.exponentialRampToValueAtTime(0.22,t0+pair[0]+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t0+pair[0]+0.4);
+      o.connect(g);g.connect(pingCtx.destination);
+      o.start(t0+pair[0]);o.stop(t0+pair[0]+0.45);
+    });
+  }catch(e){}
+}
+var pingCtx=null;
+/* 首次加载：把已有的已付款订单标记为"已知"，避免刚打开就响 */
+function primeReported(){
+  S.pendingReported().forEach(function(o){SEEN_REPORTED[o.id]=1;});
+}
+/* 发现新的已付款订单 → 响铃 + 刷新提醒区 + 徽标 */
+function checkNewPaid(){
+  var list=S.pendingReported(),n=0;
+  list.forEach(function(o){if(!SEEN_REPORTED[o.id]){SEEN_REPORTED[o.id]=1;n++;}});
+  if(n>0){
+    playPing();
+    toast('有 '+n+' 笔新付款，去收款记录核对');
+    var host=document.getElementById('paidAlertHost');
+    if(host){host.outerHTML=paidAlertHTML();}
+    var badge=document.getElementById('paidBadge');
+    if(badge)badge.textContent=String(S.pendingReported().length);
+  }
+  return n;
 }
 
 /* ============ v10 · 快速收钱（前台 10 秒开单） ============ */
@@ -343,9 +403,10 @@ function doScanCheckin(){
 }
 
 function oCheckin(){
-  var list=S.DB.orders.filter(function(x){return x.status==='pending';});
+  var list=S.DB.orders.filter(function(x){return x.status==='pending';}).sort(function(a,b){return (b.reported?1:0)-(a.reported?1:0);});
   var name=function(p){var m=S.getM(p);return m?m.name:p.slice(-4);};
-  return quickSaleUI()+
+  return paidAlertHTML()+
+    quickSaleUI()+
     scanConfirmCard()+
     (SCAN_RESULT?'':'<div class="card">'+scanUI()+'</div>')+
 '<div class="card"><div style="font-weight:700;margin-bottom:8px">待确认收款 <span class="tag pend">'+list.length+'笔</span></div>'+
@@ -354,9 +415,10 @@ function oCheckin(){
       var lab=o.type==='single'?'单次打球':o.type==='card'?'次卡 买'+S.DB.settings.cardBuy+'送'+S.DB.settings.cardGift:'积分兑换1次';
       var payTag=o.payMode==='wallet'?'<span class="tag lime">红包抵扣 ¥'+o.amount+'</span>':(o.amount?'<span class="tag g">现金 ¥'+o.amount+'</span>':'');
       var said=o.paidAt?('<div class="t2">客人说付款于 <b class="paytime">'+S.fmt(o.paidAt)+'</b>'+(o.payHint?'（'+esc(o.payHint)+'）':'')+'</div>'):'';
-      return '<div class="list-item"><div class="row"><div><div class="t1">'+esc(name(o.phone))+' · '+lab+'</div>'+said+
+      var paidTag=o.reported?'<span class="tag ok">已付款</span>':'';
+      return '<div class="'+(o.reported?'paiditem':'list-item')+'"><div class="row"><div><div class="t1">'+esc(name(o.phone))+' · '+lab+'</div>'+said+
         '<div class="t2">登记于 '+S.fmt(o.ts)+'</div></div>'+
-        '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">'+payTag+
+        '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">'+paidTag+payTag+
         ((o.proof&&o.payMode!=='wallet')?'<button class="btn sm ghost" onclick="showProof(\''+o.id+'\')">看截图</button>':'')+
         '<button class="btn sm ghost" onclick="doVoid(\''+o.id+'\')">作废</button>'+
         '<button class="btn sm" onclick="quickVerify(\''+o.id+'\')">已收款·核销</button></div></div>';
@@ -643,6 +705,7 @@ function startSync(){
     if(SCAN.on)return;            /* 扫码中不打断 */
     if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
     S.load().then(function(){
+      checkNewPaid();
       var pend=S.DB.orders.filter(function(x){return x.status==='pending';}).length;
       var el=document.getElementById('pendBadge');
       if(el)el.textContent=pend;
@@ -656,7 +719,7 @@ function stopSync(){if(SYNC_TIMER){clearInterval(SYNC_TIMER);SYNC_TIMER=null;}}
 function refreshNow(){
   S.load().then(function(){render();toast('已刷新云端数据');}).catch(function(){toast('刷新失败，请检查网络');});
 }
-S.load().then(function(){render();startSync();});
+S.load().then(function(){primeReported();render();startSync();});
 </script>
 </body>
 </html>
