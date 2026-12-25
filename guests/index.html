@@ -12,7 +12,7 @@
 <body>
 <div id="app"><div class="loading"><div class="spin"></div>正在连接云端…</div></div>
 <div class="toast" id="toast"></div>
-<script src="store.js"></script>
+<script src="store.js?v=10"></script>
 <script src="vendor/qrcode.js"></script>
 <script>
 var S=window.XYStore;
@@ -52,25 +52,50 @@ function frame(inner,hideTabs){
 }
 function tabBtn(k,label,ic){return '<button class="'+(TAB===k?'on':'')+'" onclick="gtab(\''+k+'\')">'+ic+'<span>'+label+'</span></button>';}
 function gtab(k){
-  if(k==='code'){stopCodeWatch();}
-  if(k!=='code'){stopCodeWatch();}
-  if(k==='lucky'){stopLuckyWatch();}else{stopLuckyWatch();}
+  stopCodeWatch();stopCodeRenew();stopLuckyWatch();
   TAB=k;render();
-  if(k==='code'){startCodeWatch();}
+  if(k==='code'){startCodeWatch();startCodeRenew();}
   if(k==='lucky'||k==='pay'){startLuckyWatch();}
 }
 
-/* 身份 */
-function needIdentity(){
-  frame('<div class="wrap">'+hd('欢迎来星羿','填一次手机号，积分·次卡·抽奖·赛事·自学全打通')+
-    '<div class="card" style="margin-top:14px">'+
+/* 身份：游客也能看（今晚接龙 / 价格 / 权益），注册表单折叠成 CTA，不做强制拦截 */
+function renderGuest(){
+  var st=S.DB.settings;
+  var q=S.DB.queues[S.today()]||{mode:'',list:[]};
+  var h=hd('星羿球友服务中心','一个码，积分·比赛·自学·抽奖全都有');
+  frame('<div class="wrap">'+h+
+    '<div class="card" style="margin-top:14px;background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff">'+
+      '<div class="lbl" style="color:#9FB0D4">今晚接龙</div>'+
+      '<div style="font-size:22px;font-weight:800;color:var(--lime);margin:6px 0">'+(q.mode?esc(q.mode):'馆主尚未开场')+'</div>'+
+      '<div style="font-size:12.5px;color:#B7C2DE">'+(q.mode?(q.list.length+' 人已报名 · 19:00 开打'):'开场后即可报名')+'</div>'+
+    '</div>'+
+    '<div class="grid2" style="margin-top:12px">'+
+      '<div class="stat lime"><div class="lbl">单次打球</div><div class="big num">¥'+st.single+'</div><div class="mini" style="color:#5A7320;margin-top:4px">当场打一场</div></div>'+
+      '<div class="stat"><div class="lbl">次卡</div><div class="big num">¥'+st.cardPrice+'</div><div class="mini" style="color:#9FB0D4;margin-top:4px">买'+st.cardBuy+'送'+st.cardGift+'次</div></div>'+
+    '</div>'+
+    '<div class="card" style="margin-top:12px">'+
+      '<div style="font-weight:700;margin-bottom:4px">加入只要一个手机号</div>'+
+      '<div class="mini" style="margin-bottom:12px">填一次就能查积分、扣次卡、扫码抽奖、报接龙。先看看价格也行，不填不拦你。</div>'+
       '<div class="field"><label>你的称呼</label><input id="inName" placeholder="怎么称呼你"></div>'+
-      '<div class="field"><label>手机号（用于识别身份/查积分）</label><input id="inPhone" type="tel" inputmode="numeric" maxlength="11" placeholder="11位手机号"></div>'+
+      '<div class="field"><label>手机号（查积分的唯一凭证）</label><input id="inPhone" type="tel" inputmode="numeric" maxlength="11" placeholder="11位手机号"></div>'+
       '<div class="field"><label>谁邀请你来的？（选填）</label><input id="inRef" type="tel" inputmode="numeric" maxlength="11" placeholder="推荐人手机号"></div>'+
-      '<button class="btn" onclick="doRegister()">确定，进入服务中心</button>'+
-      '<p class="mini" style="text-align:center;margin-top:10px">手机号是你查积分的唯一凭证，请记牢</p>'+
-    '</div></div>',true);
+      '<button class="btn" onclick="doRegister()">开始打球</button>'+
+      '<p class="mini" style="text-align:center;margin-top:10px">手机号只用于识别身份和查积分</p>'+
+    '</div>'+
+    '<div class="card"><div style="font-weight:700;margin-bottom:8px">加入后能干什么</div>'+
+      menuRow('📱','我的检录码','出示给馆主扫码，免报手机号',"goRegister()")+
+      menuRow('💳','积分与次卡','打球攒积分，积分换次数',"goRegister()")+
+      menuRow('🎟️','扫码抽奖','付款即开，有机会免单',"goRegister()")+
+      menuRow('🏸','每日接龙报名','人少改短场 · 天天有局',"goRegister()")+
+    '</div>'+
+    '<p class="mini" style="text-align:center;margin:14px 0">星羿体育 · 见证每一次成长 🏸</p></div>',true);
 }
+function goRegister(){
+  var el=document.getElementById('inPhone');
+  if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.focus();}
+  else renderGuest();
+}
+function needIdentity(){renderGuest();}
 /* 本机记住自己的档案（防止云端被覆盖后身份丢失） */
 function saveSelf(phone,name){
   try{localStorage.setItem('xy_guests_self',JSON.stringify({phone:phone,name:name||'球友',ts:Date.now()}));}catch(e){}
@@ -109,7 +134,7 @@ function render(){
     /* 云端数据里没有我的档案 → 尝试用本机记录自愈，别把客人踢回登录页 */
     if(selfHeal())m=S.getM(CUR);
   }
-  if(!m){needIdentity();return;}
+  if(!m){renderGuest();return;}
   if(TAB==='home'){renderHome(m);return;}
   var body='';
   if(TAB==='code')body=gMyCode(m);
@@ -129,13 +154,26 @@ function render(){
 function gHome(m){return '';}
 function renderHome(){
   var m=S.getM(CUR);
-  var h=hd('星羿球友服务中心','一个码，积分·比赛·自学·抽奖全都有');
-  var cards=[
-    {k:'card',t:'我的积分',s:'查余额 · 次卡 · 明细',ic:IC.card,cls:'card lime',v:m.points+' 分',sub:'满'+S.DB.settings.ptRedeem+'分换1次'},
-    {k:'lucky',t:'扫码抽奖',t2:'抽奖',s:'付款即开 · 有机会免单',ic:IC.lucky,cls:'stat-orange',v:(m.lottery||0)+' 次',sub:'点进去转转盘'},
-    {k:'match',t:'赛事中心',s:'四种玩法 · 随时开赛',ic:'',v:'入场',sub:'比赛现场平台'},
-    {k:'study',t:'成人自学',s:'5组19式 · 在家也能练',ic:'',v:'学习',sub:'v8.2 完整版'}
-  ];
+  var h=hd('你好，'+esc(m.name),'星羿球友服务中心 · 打球、比赛、抽奖、学习，一个入口全搞定');
+  var st=S.DB.settings;
+  var q=S.DB.queues[S.today()]||{mode:'',list:[]};
+  var joined=q.list.some(function(x){return x.phone===CUR;});
+  /* 今晚接龙横幅：首页第一眼先看到"今晚有局" */
+  var qCard='<div class="card" style="background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:16px">'+
+    '<div class="row"><div><div class="lbl" style="color:#9FB0D4">今晚接龙</div>'+
+      '<div style="font-size:21px;font-weight:800;color:var(--lime);margin:5px 0">'+(q.mode?esc(q.mode):'馆主尚未开场')+'</div>'+
+      '<div style="font-size:12px;color:#B7C2DE">'+(q.mode?(q.list.length+' 人已报名'+(joined?' · 你已报名':'')):'开场后即可报名')+'</div></div>'+
+    (q.mode?'<button class="btn sm" style="background:#C6F94B;color:#0C1C42" '+(joined?'disabled':'')+' onclick="gtab(\'more\')">'+(joined?'已报名 ✓':'去报名')+'</button>':'')+
+    '</div></div>';
+  /* 主 CTA：首页直接能打球，不要让客人在 tab 里翻 */
+  var cta='<div class="card" style="margin-top:12px;padding:0;overflow:hidden">'+
+    '<div style="padding:16px 16px 12px;background:linear-gradient(135deg,var(--lime),#E8FF9E)">'+
+      '<div style="font-size:12.5px;color:#5A7320;font-weight:600">今晚想打球？</div>'+
+      '<div style="font-size:25px;font-weight:800;color:var(--navy);margin:4px 0">扫码付款 ¥'+st.single+'</div>'+
+      '<div style="font-size:12px;color:#5A7320">付款后馆主确认收款，积分与抽奖机会自动到账</div>'+
+    '</div>'+
+    '<button class="btn" style="border-radius:0" onclick="gtab(\'pay\')">扫码付款打球 →</button>'+
+  '</div>';
   var grid='<div class="grid2" style="margin-top:14px">'+
     '<div class="stat lime" onclick="gtab(\'card\')" style="cursor:pointer"><div class="lbl">我的积分</div><div class="big num">'+m.points+'</div><div class="mini" style="color:#5A7320;margin-top:4px">满'+S.DB.settings.ptRedeem+'分换1次 ›</div></div>'+
     '<div class="stat orange" onclick="gtab(\'lucky\')" style="cursor:pointer"><div class="lbl">抽奖机会</div><div class="big num">'+(m.lottery||0)+'</div><div class="mini" style="color:#FFE0D2;margin-top:4px">付款即得 · 去抽奖 ›</div></div>'+
@@ -152,7 +190,7 @@ function renderHome(){
     menuRow('🏸','每日接龙报名','人少改短场 · 天天有局',"gtab('more')")+
     menuRow('🎁','邀请好友','双方各得'+S.DB.settings.ptInvite+'积分',"gtab('more')")+
   '</div>';
-  frame('<div class="wrap">'+hd('你好，'+esc(m.name),'星羿球友服务中心 · 打球、比赛、抽奖、学习，一个入口全搞定')+grid+menu+
+  frame('<div class="wrap">'+h+qCard+cta+grid+menu+
     '<p class="mini" style="text-align:center;margin:14px 0">星羿体育 · 见证每一次成长 🏸</p></div>');
 }
 function menuRow(emoji,title,sub,act){
@@ -162,19 +200,39 @@ function menuRow(emoji,title,sub,act){
     '<div style="color:var(--sub);font-size:18px">›</div></div>';
 }
 /* ============ 我的码（出示给馆主扫码） ============ */
-function gMyCode(m){
-  var code=S.memberCode(CUR,m.name);
-  var svg='';
+/* 动态码：带签发时间 + 签名，3 分钟有效，每 30 秒自动换新。
+   防止「一张截图被反复使用」——业界通行做法（健身房/场馆 SaaS 都是动态码 + 时效 + 防重放）。 */
+function qrSvg(code){
   try{
     var qr=qrcode(0,'M');qr.addData(code);qr.make();
-    svg=qr.createSvgTag({cellSize:6,margin:4,svgAltText:'星羿球友码'});
-  }catch(e){svg='<div style="padding:20px">二维码生成失败</div>';}
+    return qr.createSvgTag({cellSize:6,margin:4,svgAltText:'星羿球友码'});
+  }catch(e){return '<div style="padding:20px">二维码生成失败</div>';}
+}
+var CODE_RENEW=null;
+function renewCode(){
+  if(TAB!=='code')return;
+  var host=document.getElementById('qrHost');
+  if(!host)return;
+  var m=S.getM(CUR);if(!m)return;
+  host.innerHTML=qrSvg(S.memberCode(CUR,m.name));
+  var ttl=document.getElementById('codeTtl');
+  if(ttl)ttl.textContent='本码 '+Math.round((S.CODE_TTL||180000)/1000)+' 秒内有效 · 每 30 秒自动换新';
+}
+function startCodeRenew(){
+  stopCodeRenew();
+  CODE_RENEW=setInterval(renewCode,30000);
+}
+function stopCodeRenew(){if(CODE_RENEW){clearInterval(CODE_RENEW);CODE_RENEW=null;}}
+function gMyCode(m){
+  var code=S.memberCode(CUR,m.name);
+  var svg=qrSvg(code);
   var last=S.DB.checkins.filter(function(x){return x.phone===CUR;})[0];
   return '<div class="hint">把下面这个码出示给馆主，馆主用手机扫一下就完成检录、扣次卡、加积分 —— 不用再报手机号。</div>'+
     '<div class="card" style="text-align:center">'+
       '<div id="qrHost" style="display:inline-block;background:#fff;padding:14px;border-radius:16px;box-shadow:0 4px 18px rgba(12,28,66,.06);line-height:0">'+svg+'</div>'+
       '<div style="font-weight:800;font-size:19px;margin-top:14px">'+esc(m.name)+'</div>'+
       '<div class="muted" style="margin-top:2px">'+CUR.slice(0,3)+'****'+CUR.slice(-4)+'</div>'+
+      '<div id="codeTtl" class="mini" style="margin-top:8px;color:#C9622A">本码 '+Math.round((S.CODE_TTL||180000)/1000)+' 秒内有效 · 每 30 秒自动换新</div>'+
       '<div class="grid2" style="margin-top:14px;text-align:left">'+
         '<div class="stat lime"><div class="lbl">积分</div><div class="big num">'+m.points+'</div></div>'+
         '<div class="stat"><div class="lbl">次卡</div><div class="big num">'+m.sessions+'</div></div>'+
@@ -183,7 +241,7 @@ function gMyCode(m){
         (last?'<span class="tag ok">最近检录 '+S.fmt(last.ts)+' · '+(last.src==='scan'?'扫码':(last.mode==='card'?'扣次卡':'单次'))+'</span>':'<span class="tag g">还未检录过</span>')+
       '</div>'+
     '</div>'+
-    '<div class="card tight"><div class="muted">码含你的手机号，只在馆主扫码时使用。截图也可以扫，但馆主会看到你名字确认。</div></div>'+
+    '<div class="card tight"><div class="muted">这个码每 30 秒自动换新、3 分钟失效 —— 截图给别人也扫不出积分。只在你到馆时出示给馆主。</div></div>'+
     '<button class="btn ghost" onclick="gtab(\'card\')">返回我的卡</button>';
 }
 /* 轮询云端：检测馆主是否已扫到我（检录后自动显示"已检录"） */
@@ -236,18 +294,40 @@ function gCard(m){
   '<div style="text-align:center;margin:4px 0 10px">'+cloud+'</div>';
 }
 
+/* 订单状态机卡片：待确认收款（橙）→ 已收款已到账（绿）→ 已作废（灰） */
+function orderCard(x){
+  var lab=x.type==='single'?'单次打球':x.type==='card'?'次卡':'积分兑换';
+  var wallet=x.payMode==='wallet';
+  if(x.status==='pending'){
+    var when=x.paidAt?S.fmt(x.paidAt):S.fmt(x.ts);
+    return '<div class="ocard pend">'+
+      '<div class="row"><div><div class="t1">'+lab+(wallet?' · 红包抵扣':'')+'</div>'+
+      '<div class="t2">登记于 '+S.fmt(x.ts)+' · 你说付款于 '+when+(x.payHint?'（'+esc(x.payHint)+'）':'')+'</div></div>'+
+      '<span class="tag pend">待馆主确认</span></div>'+
+      '<div class="mini" style="margin-top:6px">馆主正在自己的收款记录里核对你这笔，确认后积分和抽奖机会自动到账。</div>'+
+      '<div style="margin-top:8px"><button class="btn sm ghost" onclick="cancelOrder(\''+x.id+'\')">撤销登记</button></div>'+
+    '</div>';
+  }
+  if(x.status==='confirmed'){
+    return '<div class="ocard ok">'+
+      '<div class="row"><div><div class="t1">'+lab+(wallet?' · 红包抵扣':'')+'</div>'+
+      '<div class="t2">'+(x.confirmedAt?'馆主于 '+S.fmt(x.confirmedAt)+' 确认收款':'已确认收款')+'</div></div>'+
+      '<span class="tag ok">已收款 · 已到账</span></div>'+
+      '<div class="mini" style="margin-top:6px">积分与抽奖机会已经发到你账上。</div>'+
+    '</div>';
+  }
+  return '<div class="ocard void">'+
+    '<div class="row"><div><div class="t1">'+lab+'</div>'+
+    '<div class="t2">'+S.fmt(x.ts)+' · 馆主未收到款，已作废</div></div>'+
+    '<span class="tag g">已作废</span></div>'+
+  '</div>';
+}
 function gPay(m){
-  return '<div class="hint">第①步 选付款项目　第②步 扫码付款并传截图　第③步 馆主核对截图后，积分与抽奖机会自动到账</div>'+
+  return '<div class="hint">流程很简单：选项目 → 扫收款码付款 → 点提交登记。馆主核对收款记录后，积分和抽奖机会自动到账。</div>'+
   payPanelHTML(false)+
   '<div class="card tight" style="margin-top:12px"><div class="muted">我的登记记录</div>'+
-    (function(){var os=S.DB.orders.filter(function(x){return x.phone===CUR&&(x.status==='pending'||x.status==='confirmed');}).slice(0,8);
-      return os.length?os.map(function(x){
-      var lab=x.type==='single'?'单次打球':x.type==='card'?'次卡':'积分兑换';
-      var stt=x.status==='pending'?'<span class="tag pend">待馆主核对</span>':'<span class="tag ok">已到账</span>';
-      var pt=(x.proof&&x.payMode!=='wallet')?'<span class="tag lime">凭证已交</span>':(x.payMode==='wallet'?'':'<span class="tag pend">无凭证</span>');
-      var undo=x.status==='pending'?'<button class="btn sm ghost" onclick="cancelOrder(\''+x.id+'\')">撤销</button>':'';
-      return '<div class="list-item"><div class="row"><div><div class="t1">'+lab+(x.payMode==='wallet'?' · 红包抵扣':'')+'</div><div class="t2">'+S.fmt(x.ts)+' · ¥'+(+x.amount||0)+'</div></div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">'+pt+stt+undo+'</div></div></div>';
-    }).join(''):'<div class="mini" style="padding:10px 0">暂无</div>';})()+
+    (function(){var os=S.DB.orders.filter(function(x){return x.phone===CUR;}).slice(0,10);
+      return os.length?os.map(orderCard).join(''):'<div class="mini" style="padding:10px 0">还没有登记记录</div>';})()+
   '</div>';
 }
 function cancelOrder(id){
@@ -284,7 +364,8 @@ function pickProof(input){
   rd.readAsDataURL(f);
 }
 /* 提交登记：只登记，不发抽奖次数。抽奖次数/积分/次卡一律等馆主核销（确认收到钱）才发放。
-   现金单必须带付款凭证截图 —— 否则馆主无法确认是否到账。
+   v10 变更：付款截图从「必传」改为「可选辅助」—— 官方口径明确截图可伪造（客户拿付款成功截图骗收银员），
+   真正的核对依据是馆主自己的收款流水，所以改为让客人【自报付款时间】，馆主按时间在流水里找那笔。
    防刷单：同一类型已有待确认收款的登记时不允许重复提交。 */
 function submitOrder(){
   var type=selType;
@@ -292,30 +373,34 @@ function submitOrder(){
   var mode=payMode;
   if(mode==='wallet'&&!S.canWalletOrder(CUR,type)){toast('红包余额不足，需满 ¥'+amount+' 整单抵扣');return;}
   if(S.hasPending(CUR,type)){toast('你已有一笔待馆主确认收款的登记，等馆主核销后再提交');return;}
-  if(mode==='cash'&&!proofData){toast('请先上传付款截图，馆主要靠它核对到账');return;}
   if(proofBusy){toast('凭证上传中，请稍候');return;}
   var oid=S.uid();
-  /* 先把凭证传到云端（独立文件），成功后再落订单，避免出现"有订单没凭证" */
+  /* 客人自报的付款时间：馆主据此在自己的收款流水里定位这一笔 */
+  var ago=payAgo>=99?10:payAgo;
+  var paidAt=Date.now()-ago*60000;
+  var hintTxt=(PAY_TIMES.filter(function(p){return p.m===payAgo;})[0]||PAY_TIMES[0]).t;
   var go=function(){
     S.DB.orders.unshift({id:oid,phone:CUR,type:type,amount:amount,payMode:mode,status:'pending',
-      proof:mode==='cash'?1:0,ts:Date.now()});
+      proof:(mode==='cash'&&proofData)?1:0,paidAt:paidAt,payHint:hintTxt,ts:Date.now()});
     var chances=S.grantLottery(type);
     S.ledger(CUR,'register',0,'提交登记 · 待馆主确认收款 ¥'+amount+(chances?' · 核销后得'+chances+'次抽奖':''));
     persist(function(){
       proofData='';payInline=false;
-      toast(mode==='wallet'?'已登记，等馆主核销后从红包扣款':'已提交！馆主核对截图后就会给你到账');
+      toast(mode==='wallet'?'已登记，等馆主核销后从红包扣款':'已提交！馆主核对收款记录后给你到账');
       if(TAB!=='lucky')TAB='pay';
       render();
     });
   };
-  if(mode==='wallet'){go();return;}
+  if(mode==='wallet'||!proofData){go();return;}
+  /* 有截图就先传上去（可选证据），失败也不阻断登记 —— 主依据是付款时间 + 馆主流水 */
   proofBusy=true;
-  toast('正在上传付款凭证…');
+  toast('正在上传付款截图…');
   S.uploadProof(oid,proofData).then(function(){
     proofBusy=false;go();
   }).catch(function(e){
     proofBusy=false;
-    toast('凭证上传失败：'+(e&&e.message?e.message:'网络问题')+'，请重试');
+    toast('截图没传上（不影响登记）：'+(e&&e.message?e.message:'网络问题'));
+    go();
   });
 }
 function redeem(){
@@ -365,45 +450,59 @@ function gInvite(m){
 
 /* ---------- 扫码抽奖 ---------- */
 var spinning=false,lastResult=null;
+/* 付款时间自报：客人付款后选一个"多久之前付的"，馆主在自己的微信/支付宝收款记录里
+   按时间就能找到这一笔。这是比截图更可靠的确认方式 —— 官方口径明确「直接看用户手机截图有风险」，
+   截图能伪造，收款流水不能。 */
+var PAY_TIMES=[{m:0,t:'刚刚'},{m:1,t:'1分钟前'},{m:3,t:'3分钟前'},{m:5,t:'5分钟前'},{m:10,t:'10分钟前'},{m:99,t:'更早'}];
+var payAgo=0;
 /* 付款面板：gPay 与 gLucky 共用。
    注意：收款码必须【常驻显示】—— 之前 qrCard 用 inline 三元判断，导致「打球」页(inline=false)
-   收款码渲染成空串，客人根本扫不到码。这是阻断级 bug，已修。 */
+   收款码渲染成空串，客人根本扫不到码。这是阻断级 bug，已修。
+   v10：三步向导结构（选项目 → 扫码付款+报时间 → 提交登记），编号清晰不迷路。 */
 function payPanelHTML(inline){
   var st=S.DB.settings;
   var types=[{k:'single',t:'单次打球',p:st.single,d:'当场打1次 · 记'+st.ptVisit+'积分'},{k:'card',t:'次卡 买'+st.cardBuy+'送'+st.cardGift,p:st.cardPrice,d:(st.cardBuy+st.cardGift)+'次卡 · 长期有效'}];
   var amt=amountOf(selType);
   var canW=S.canWalletOrder(CUR,selType);
   var avail=S.availableWallet(CUR);
-  var walletCard='<div class="card" style="margin-top:12px">'+
-    '<div class="row" style="margin-bottom:8px"><div style="font-weight:700">付款方式</div><span class="tag '+(canW?'lime':'g')+'">红包余额 ¥'+avail+'</span></div>'+
-    '<div class="pill" style="'+(payMode==='cash'?'border:1.5px solid var(--lime);background:#FBFFF0':'')+'" onclick="payMode=\'cash\';render()">'+
-      '<div style="flex:1"><div class="n">扫码付款（现金）</div><div class="s">扫下方收款码付 ¥'+amt+' · 付后点登记</div></div><span class="tag g">推荐</span></div>'+
-    '<div class="pill" style="margin-top:8px;'+(payMode==='wallet'?'border:1.5px solid var(--lime);background:#FBFFF0':'')+(canW?'':'opacity:.5')+'" onclick="'+(canW?'payMode=\'wallet\';render()':'toast(\'红包余额不足，需满 ¥'+amt+' 整单抵扣\')')+'">'+
-      '<div style="flex:1"><div class="n">用红包余额抵扣</div><div class="s">'+(canW?'全额抵扣 ¥'+amt+' · 馆主核销后扣款':'当前 ¥'+avail+' · 不足整单 '+amt+' 元')+'</div></div><span class="tag '+(canW?'lime':'g')+'">'+(canW?'可抵':'不足')+'</span></div>'+
+  var stepper='<div class="steps">'+
+    '<div class="step on"><i>1</i><span>选项目</span></div>'+
+    '<div class="step on"><i>2</i><span>扫码付款</span></div>'+
+    '<div class="step on"><i>3</i><span>提交登记</span></div>'+
   '</div>';
-  /* 收款码：只要选了现金就必须显示（两种模式都显示） */
-  var qrCard=payMode==='cash'?'<div class="card" style="margin-top:12px"><div class="row" style="margin-bottom:8px"><div style="font-weight:700">馆主收款码</div><span class="tag g">微信/支付宝</span></div>'+
-    '<div class="qrbox">'+(st.qr?'<img src="'+st.qr+'">':'馆主尚未上传收款码<br><span class="mini">请让馆主在管理端设置</span>')+'</div>'+
-    '<div class="mini" style="text-align:center;margin-top:8px">长按二维码或截图保存 · 付款金额 ¥'+amt+'</div>'+
-    '<div class="hint" style="margin-top:10px;background:#EEF2FA;color:var(--sub)">付完请点下面的「上传付款截图」，馆主才能核对到账 —— 静态收款码没有自动到账通知。</div>'+
-    '</div>':'';
-  var typeCard='<div class="card"><div style="font-weight:700;margin-bottom:12px">选择付费项目</div>'+
+  /* ① 选项目 + 付款方式 */
+  var typeCard='<div class="card"><div class="row" style="margin-bottom:12px"><div style="font-weight:700">① 选项目</div><span class="tag lime">现付</span></div>'+
     types.map(function(t){return '<div class="pill" style="'+(selType===t.k?'border:1.5px solid var(--lime);background:#FBFFF0':'')+'" onclick="selType=\''+t.k+'\';payMode=\'cash\';render()">'+
       '<div style="flex:1"><div class="n">'+t.t+'</div><div class="s">'+t.d+'</div></div>'+
       '<div style="font-weight:800;color:var(--navy);font-size:17px">¥'+t.p+'</div></div>';}).join('')+
+    '<div class="divider"></div>'+
+    '<div class="row" style="margin-bottom:8px"><div style="font-weight:700;font-size:13.5px">付款方式</div><span class="tag '+(canW?'lime':'g')+'">红包余额 ¥'+avail+'</span></div>'+
+    '<div class="pill" style="margin:0;'+(payMode==='cash'?'border:1.5px solid var(--lime);background:#FBFFF0':'')+'" onclick="payMode=\'cash\';render()">'+
+      '<div style="flex:1"><div class="n">扫码付款（现金）</div><div class="s">扫下方收款码付 ¥'+amt+'</div></div><span class="tag g">推荐</span></div>'+
+    '<div class="pill" style="margin:9px 0 0;'+(payMode==='wallet'?'border:1.5px solid var(--lime);background:#FBFFF0':'')+(canW?'':'opacity:.5')+'" onclick="'+(canW?'payMode=\'wallet\';render()':'toast(\'红包余额不足，需满 ¥'+amt+' 整单抵扣\')')+'">'+
+      '<div style="flex:1"><div class="n">用红包余额抵扣</div><div class="s">'+(canW?'全额抵扣 ¥'+amt+' · 核销后扣款':'当前 ¥'+avail+' · 不足整单 '+amt+' 元')+'</div></div><span class="tag '+(canW?'lime':'g')+'">'+(canW?'可抵':'不足')+'</span></div>'+
   '</div>';
-  /* 付款截图上传区：让馆主能确认钱真的到了 */
-  var proofCard='<div class="card" style="margin-top:12px">'+
-    '<div style="font-weight:700;margin-bottom:4px">付款凭证 <span class="tag pend">必传</span></div>'+
-    '<div class="mini" style="margin-bottom:10px">付款后截一张「付款成功」页面，馆主才能核对你的付款。截图只给馆主看。</div>'+
-    '<input type="file" id="proofFile" accept="image/*" style="display:none" onchange="pickProof(this)">'+
-    '<div id="proofBox" onclick="document.getElementById(\'proofFile\').click()" style="border:2px dashed var(--line);border-radius:13px;padding:22px;text-align:center;cursor:pointer;background:#FAFBFE">'+
-      (proofData?'<img src="'+proofData+'" style="max-width:100%;max-height:220px;border-radius:9px;display:block;margin:0 auto 8px"><div class="mini">已选好，点此可重选</div>':'<div style="font-size:30px">📷</div><div style="font-weight:700;margin-top:6px">上传付款截图</div><div class="mini">微信/支付宝付款成功页</div>')+
+  /* ② 收款码 + 付款时间 + 可选截图 */
+  var qrCard=payMode==='cash'?('<div class="card" style="margin-top:12px"><div class="row" style="margin-bottom:8px"><div style="font-weight:700">② 扫码付款</div><span class="tag g">微信/支付宝</span></div>'+
+    '<div class="qrbox">'+(st.qr?'<img src="'+st.qr+'">':'馆主尚未上传收款码<br><span class="mini">请让馆主在管理端设置</span>')+'</div>'+
+    '<div class="mini" style="text-align:center;margin-top:8px">长按二维码或截图保存 · 付款金额 ¥'+amt+'</div>'+
+    '<div class="divider"></div>'+
+    '<div style="font-weight:700;margin-bottom:4px">付完了？告诉馆主你什么时候付的</div>'+
+    '<div class="mini" style="margin-bottom:10px">馆主在自己的收款记录里按这个时间找你这一笔，几秒就核完。付款截图只能作辅助（截图能伪造，收款流水不能）。</div>'+
+    '<div class="chips">'+PAY_TIMES.map(function(p){return '<button class="chip '+(payAgo===p.m?'on':'')+'" onclick="payAgo='+p.m+';render()">'+p.t+'</button>';}).join('')+'</div>'+
+    '<div style="margin-top:14px;border-top:1px dashed var(--line);padding-top:12px">'+
+      '<div class="mini" style="margin-bottom:8px">付款截图（可选，只作辅助证据）</div>'+
+      '<input type="file" id="proofFile" accept="image/*" style="display:none" onchange="pickProof(this)">'+
+      '<div id="proofBox" onclick="document.getElementById(\'proofFile\').click()" style="border:2px dashed var(--line);border-radius:13px;padding:16px;text-align:center;cursor:pointer;background:#FAFBFE">'+
+        (proofData?'<img src="'+proofData+'" style="max-width:100%;max-height:180px;border-radius:9px;display:block;margin:0 auto 8px"><div class="mini">已选好，点此可重选</div>':'<div style="font-size:24px">📷</div><div class="mini" style="margin-top:4px">选一张付款成功页</div>')+
+      '</div>'+
     '</div>'+
-  '</div>';
-  var submitCard='<div class="card" style="margin-top:12px"><button class="btn" onclick="submitOrder()">'+(payMode==='wallet'?'用红包抵扣 ¥'+amt+' · 提交登记':(proofData?'付款截图已就绪 · 提交登记':'我已付款，提交登记'))+'</button>'+
-    '<div class="mini" style="text-align:center;margin-top:8px">'+(payMode==='wallet'?'红包将在馆主核销本单后扣除':'提交登记后请找馆主确认收款，核销后积分和抽奖机会才到账')+'</div></div>';
-  return typeCard+walletCard+qrCard+proofCard+submitCard;
+    '</div>'):'';
+  /* ③ 提交登记 */
+  var submitCard='<div class="card" style="margin-top:12px"><div class="row" style="margin-bottom:8px"><div style="font-weight:700">③ 提交登记</div><span class="tag pend">等馆主确认</span></div>'+
+    '<button class="btn" onclick="submitOrder()">'+(payMode==='wallet'?'用红包抵扣 ¥'+amt+' · 提交登记':'我已付款，提交登记')+'</button>'+
+    '<div class="mini" style="text-align:center;margin-top:8px">'+(payMode==='wallet'?'红包将在馆主核销本单后扣除':'馆主核对收款记录后，积分和抽奖机会自动到账')+'</div></div>';
+  return stepper+typeCard+qrCard+submitCard;
 }
 function gLucky(m){
   var wins=S.myWins(CUR);
