@@ -373,7 +373,9 @@ function scanConfirmCard(){
       '<div class="hint" style="margin-top:12px">该球友有 '+pend.length+' 笔待确认收款登记，确认已收到钱后点「已收款·核销」即可</div>'+
       pend.map(function(o){
         var lab=o.type==='single'?'单次打球':o.type==='card'?'次卡':'积分兑换';
+        var real2=(o.realPaid!==undefined&&o.realPaid!==null&&+o.realPaid>0)?(+o.realPaid):(+o.amount||0);
         var said=o.paidAt?(' · <b class="paytime">'+S.fmt(o.paidAt)+'</b>'):'';
+        if(real2!==(+o.amount||0))said+=' · <span style="color:#C9622A">说付 ¥'+real2+'</span>';
         return '<div class="list-item"><div class="row"><div><div class="t1">'+lab+'</div><div class="t2">¥'+o.amount+(o.payMode==='wallet'?' · 红包抵扣':'')+said+'</div></div>'+
           '<div style="display:flex;gap:6px;align-items:center">'+
           ((o.proof&&o.payMode!=='wallet')?'<button class="btn sm ghost" onclick="showProof(\''+o.id+'\')">看凭证</button>':'')+
@@ -414,7 +416,10 @@ function oCheckin(){
     (list.length?list.map(function(o){
       var lab=o.type==='single'?'单次打球':o.type==='card'?'次卡 买'+S.DB.settings.cardBuy+'送'+S.DB.settings.cardGift:'积分兑换1次';
       var payTag=o.payMode==='wallet'?'<span class="tag lime">红包抵扣 ¥'+o.amount+'</span>':(o.amount?'<span class="tag g">现金 ¥'+o.amount+'</span>':'');
-      var said=o.paidAt?('<div class="t2">客人说付款于 <b class="paytime">'+S.fmt(o.paidAt)+'</b>'+(o.payHint?'（'+esc(o.payHint)+'）':'')+'</div>'):'';
+      var real=(o.realPaid!==undefined&&o.realPaid!==null&&+o.realPaid>0)?(+o.realPaid):(+o.amount||0);
+      var diff=(+o.amount||0)>0&&real!==(+o.amount||0);
+      var said=(o.paidAt?('<div class="t2">客人说付款于 <b class="paytime">'+S.fmt(o.paidAt)+'</b>'+(o.payHint?'（'+esc(o.payHint)+'）':'')+' · 说付了 ¥'+real+'</div>'):'')+
+        (diff?'<div class="t2" style="color:#C9622A">⚠️ 应收 ¥'+o.amount+'，客人报的是 ¥'+real+'，请对照收款记录核实金额</div>':'');
       var paidTag=o.reported?'<span class="tag ok">已付款</span>':'';
       return '<div class="'+(o.reported?'paiditem':'list-item')+'"><div class="row"><div><div class="t1">'+esc(name(o.phone))+' · '+lab+'</div>'+said+
         '<div class="t2">登记于 '+S.fmt(o.ts)+'</div></div>'+
@@ -450,6 +455,8 @@ function quickVerify(id){
   if(o.type==='single')extra='核销后：积分+'+S.DB.settings.ptVisit+'，抽奖机会+'+S.grantLottery('single')+'次';
   else if(o.type==='card')extra='核销后：次卡+'+S.DB.settings.cardBuy+'+'+S.DB.settings.cardGift+'次，抽奖机会+'+S.grantLottery('card')+'次，送魔女酒水1份';
   var said=o.paidAt?('\n\n客人说付款时间：'+S.fmt(o.paidAt)+(o.payHint?'（'+o.payHint+'）':'')):'';
+  var real=(o.realPaid!==undefined&&o.realPaid!==null&&+o.realPaid>0)?(+o.realPaid):(+o.amount||0);
+  if((+o.amount||0)>0&&real!==(+o.amount||0))said+='\n客人说付了 ¥'+real+'（应收 ¥'+o.amount+'，请先在收款记录里核对金额）';
   /* 关键：核销 = 确认已经收到钱。请以你手机上的收款记录为准，截图只是辅助证据。 */
   if(!conf('确认已收到 '+ (mm?mm.name:o.phone.slice(-4)) +' 的'+lab+'？'+said+'\n\n'+extra+
     (isWallet?'\n\n将从红包余额扣 ¥'+o.amount:'')+
