@@ -1202,5 +1202,19 @@
     "amount": "7680",
     "type": "报名",
     "collector": "王双双"
+  },
+  {
+    "date": "2026-12-27",
+    "name": "场地费",
+    "amount": "88",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-12-27",
+    "name": "自带线+bg80",
+    "amount": "150",
+    "type": "穿线",
+    "collector": "王双双"
   }
 ]
