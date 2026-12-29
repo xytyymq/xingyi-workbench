@@ -1230,5 +1230,19 @@
     "amount": "270",
     "type": "散客/场地",
     "collector": "王双双"
+  },
+  {
+    "date": "2026-12-29",
+    "name": "场地费",
+    "amount": "390.96",
+    "type": "散客/场地",
+    "collector": "王双双"
+  },
+  {
+    "date": "2026-12-29",
+    "name": "bg65",
+    "amount": "50",
+    "type": "穿线",
+    "collector": "王双双"
   }
 ]
