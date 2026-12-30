@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-29 15:01（营收自动刷新）",
-  "data_date": "2026-12-28",
+  "generated_at": "2026-12-30 08:47",
+  "data_date": "2026-12-29",
   "overall": "yellow",
   "lights": [
     {
       "level": "yellow",
-      "text": "本月新报名 2/10 人，进度落后于时间线（应到 9.0）"
+      "text": "本月新报名 2/10 人，进度落后于时间线（应到 9.4）"
     },
     {
       "level": "yellow",
@@ -29,10 +29,10 @@
       "note": "口径含报名（续费+报名=课程实收）；达成率分母为续费目标 ¥42,800。"
     },
     "revenue": {
-      "month_total": 18349,
-      "today_total": 325,
+      "month_total": 18790,
+      "today_total": 441,
       "refund": 0,
-      "net": 18349,
+      "net": 18790,
       "by_type": [
         {
           "name": "报名",
@@ -48,19 +48,19 @@
         },
         {
           "name": "散客/场地",
-          "amount": 5231
+          "amount": 5622
         },
         {
           "name": "穿线",
-          "amount": 1260
+          "amount": 1310
         }
       ],
       "derived": {
         "course": 11460,
         "coach_enroll": 11460,
         "deposit": 398,
-        "venue": 5231,
-        "string": 1260
+        "venue": 5622,
+        "string": 1310
       },
       "venue_goal": 24000,
       "total_goal": 66800,
@@ -68,15 +68,15 @@
     },
     "week": {
       "this_week": {
-        "total": 325,
+        "total": 766,
         "by_type": [
           {
             "name": "散客/场地",
-            "amount": 270
+            "amount": 661
           },
           {
             "name": "穿线",
-            "amount": 55
+            "amount": 105
           }
         ]
       },
@@ -97,72 +97,18 @@
           }
         ]
       }
-    },
-    "ledger_audit": {
-      "total": 176,
-      "checks": [
-        {
-          "name": "关键字段完整",
-          "ok": true,
-          "msg": "date/name/amount/type 齐全"
-        },
-        {
-          "name": "金额合法",
-          "ok": true,
-          "msg": "全部为正数"
-        },
-        {
-          "name": "类型合法",
-          "ok": true,
-          "msg": "均在 4 类内"
-        },
-        {
-          "name": "月汇总勾稽",
-          "ok": true,
-          "msg": "month_total=18349 = Σby_type=18349"
-        },
-        {
-          "name": "重复检测",
-          "ok": false,
-          "msg": "9 组疑似重复（同日期+同名+同金额）"
-        },
-        {
-          "name": "收款人",
-          "ok": false,
-          "level": "warn",
-          "msg": "4 笔历史缺收款人（不影响营收，影响教练业绩归属）"
-        }
-      ],
-      "level": "red",
-      "missing_collector": [
-        {
-          "date": "2026-10-16",
-          "name": "盛呈栩",
-          "type": "报名",
-          "amount": 3080
-        },
-        {
-          "date": "2026-10-11",
-          "name": "黄文皓",
-          "type": "订金",
-          "amount": 300
-        },
-        {
-          "date": "2026-10-13",
-          "name": "刘伟",
-          "type": "报名",
-          "amount": 980
-        },
-        {
-          "date": "2026-10-21",
-          "name": "10.1—10.21场地费总共",
-          "type": "散客/场地",
-          "amount": 3859
-        }
-      ]
     }
   },
-  "coach": [],
+  "coach": [
+    {
+      "level": "yellow",
+      "text": "今日带课但员工日报缺卡：张玉玲、瞿佳康"
+    },
+    {
+      "level": "yellow",
+      "text": "今日有课但巡课记录为空——巡课未执行"
+    }
+  ],
   "boss_todos": [
     "2026-12-27｜邀约寒假班",
     "2026-11-14｜邀约",
@@ -176,7 +122,7 @@
       "text": "日报 vs 上课记录 数字一致，无打架"
     }
   ],
-  "callback": "曹宛宁、徐宁远、丁茂煊",
+  "callback": "元奕诺、盛呈栩、曹宛宁",
   "video": {
     "today": 0.0,
     "this_week": 0.0,
@@ -202,15 +148,15 @@
     "rate": "35%"
   },
   "stringing": {
-    "month_count": 17,
-    "month_amount": 1260.0,
-    "month_jobs": 17,
+    "month_count": 18,
+    "month_amount": 1310.0,
+    "month_jobs": 18,
     "by_stringer": [
       {
         "stringer": "王双双",
-        "jobs": 15,
+        "jobs": 16,
         "count": 0.0,
-        "amount": 1080.0
+        "amount": 1130.0
       },
       {
         "stringer": "张玉玲",
@@ -221,14 +167,6 @@
     ]
   },
   "week_rows": [
-    {
-      "date": "12-22",
-      "leads": 0.0,
-      "trials": 0.0,
-      "arrive": 0.0,
-      "signups": 0.0,
-      "classes": 0.0
-    },
     {
       "date": "12-23",
       "leads": 0.0,
@@ -276,9 +214,17 @@
       "arrive": 0.0,
       "signups": 0.0,
       "classes": 0.0
+    },
+    {
+      "date": "12-29",
+      "leads": 0.0,
+      "trials": 0.0,
+      "arrive": 0.0,
+      "signups": 0.0,
+      "classes": 2.0
     }
   ],
-  "week_summary": "本周合计：新线索 3 · 试课 2 · 报名 0 · 开课 6 节",
+  "week_summary": "本周合计：新线索 3 · 试课 2 · 报名 0 · 开课 8 节",
   "month_weeks": {
     "month": "2026-12",
     "weeks": [
@@ -391,23 +337,23 @@
         "trials": 0.0,
         "arrive": 0.0,
         "signups": 0,
-        "classes": 0.0,
+        "classes": 2.0,
         "promo": 0.0,
         "promo_leads": 0.0,
-        "revenue": 325,
+        "revenue": 766,
         "signup_revenue": 0,
         "arrive_rate": "—",
-        "days_filled": 1,
+        "days_filled": 2,
         "days_span": 4,
         "is_current": true,
         "delta_leads": -3.0,
         "delta_trials": -2.0,
         "delta_arrive": 0.0,
         "delta_signups": -1,
-        "delta_classes": -6.0,
+        "delta_classes": -4.0,
         "delta_promo": -4.0,
         "delta_promo_leads": 0.0,
-        "delta_revenue": -9112
+        "delta_revenue": -8671
       }
     ],
     "totals": {
@@ -415,10 +361,10 @@
       "trials": 3.0,
       "arrive": 1.0,
       "signups": 2,
-      "classes": 43.0,
+      "classes": 45.0,
       "promo": 4.0,
       "promo_leads": 0.0,
-      "revenue": 18349,
+      "revenue": 18790,
       "signup_revenue": 11460
     }
   },
@@ -428,10 +374,10 @@
     "today_filled": true,
     "week_promo": 0.0,
     "week_leads": 0.0,
-    "week_days": 1,
+    "week_days": 2,
     "month_promo": 4.0,
     "month_leads": 0.0,
-    "month_days": 26,
+    "month_days": 27,
     "streak": 0,
     "target_daily": 1,
     "target_weekly": 5,
